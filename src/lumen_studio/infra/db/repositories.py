@@ -155,6 +155,13 @@ class CostLedgerRepo:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
+    async def get(self, ledger_id: UUID) -> CostLedgerRow | None:
+        return await self._session.get(CostLedgerRow, ledger_id)
+
+    async def get_by_idempotency_key(self, idempotency_key: str) -> CostLedgerRow | None:
+        stmt = select(CostLedgerRow).where(CostLedgerRow.idempotency_key == idempotency_key)
+        return (await self._session.execute(stmt)).scalar_one_or_none()
+
     async def reserve(
         self,
         *,
@@ -171,11 +178,7 @@ class CostLedgerRepo:
         credit_delta: int,
         idempotency_key: str,
     ) -> CostLedgerRow:
-        existing = (
-            await self._session.execute(
-                select(CostLedgerRow).where(CostLedgerRow.idempotency_key == idempotency_key)
-            )
-        ).scalar_one_or_none()
+        existing = await self.get_by_idempotency_key(idempotency_key)
         if existing is not None:
             return existing
         row = CostLedgerRow(
@@ -197,6 +200,62 @@ class CostLedgerRepo:
         self._session.add(row)
         await self._session.flush()
         return row
+
+    async def settle(
+        self,
+        ledger_id: UUID,
+        *,
+        input_tokens: int,
+        output_tokens: int,
+        reasoning_tokens: int,
+        cost_usd: Decimal,
+        resolved_model_is_fallback: bool = False,
+    ) -> CostLedgerRow:
+        row = await self._session.get(CostLedgerRow, ledger_id, with_for_update=True)
+        if row is None:
+            raise LookupError(f"Unknown cost ledger entry {ledger_id}")
+        if row.reservation_state == ReservationState.VOIDED.value:
+            raise ValueError(f"Cannot settle voided cost ledger entry {ledger_id}")
+        if row.reservation_state == ReservationState.SETTLED.value:
+            return row
+        row.input_tokens = input_tokens
+        row.output_tokens = output_tokens
+        row.reasoning_tokens = reasoning_tokens
+        row.cost_usd = cost_usd.quantize(Decimal("0.000001"))
+        row.resolved_model_is_fallback = resolved_model_is_fallback
+        row.reservation_state = ReservationState.SETTLED.value
+        await self._session.flush()
+        return row
+
+    async def void(self, ledger_id: UUID) -> CostLedgerRow:
+        row = await self._session.get(CostLedgerRow, ledger_id, with_for_update=True)
+        if row is None:
+            raise LookupError(f"Unknown cost ledger entry {ledger_id}")
+        if row.reservation_state == ReservationState.SETTLED.value:
+            raise ValueError(f"Cannot void settled cost ledger entry {ledger_id}")
+        row.cost_usd = Decimal("0.000000")
+        row.credit_delta = 0
+        row.reservation_state = ReservationState.VOIDED.value
+        await self._session.flush()
+        return row
+
+    async def sum_order_spend_usd(self, order_id: UUID) -> Decimal:
+        stmt = select(func.coalesce(func.sum(CostLedgerRow.cost_usd), Decimal("0"))).where(
+            CostLedgerRow.order_id == order_id,
+            CostLedgerRow.reservation_state.in_(
+                (ReservationState.RESERVED.value, ReservationState.SETTLED.value)
+            ),
+        )
+        total = (await self._session.execute(stmt)).scalar_one()
+        return Decimal(total).quantize(Decimal("0.000001"))
+
+    async def list_for_order(self, order_id: UUID) -> list[CostLedgerRow]:
+        stmt = (
+            select(CostLedgerRow)
+            .where(CostLedgerRow.order_id == order_id)
+            .order_by(CostLedgerRow.created_at.asc())
+        )
+        return list((await self._session.execute(stmt)).scalars().all())
 
 
 class EventRepo:

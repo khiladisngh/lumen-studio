@@ -75,6 +75,37 @@ class CommandBus:
         async with UnitOfWork(self._sessionmaker) as uow:
             return await uow.orders.get(order_id)
 
+    async def get_order_costs(self, order_id: UUID) -> dict[str, object]:
+        async with UnitOfWork(self._sessionmaker) as uow:
+            order = await uow.orders.get(order_id)
+            if order is None:
+                raise LookupError(f"Unknown order {order_id}")
+            rows = await uow.cost_ledger.list_for_order(order_id)
+            total_usd = await uow.cost_ledger.sum_order_spend_usd(order_id)
+            return {
+                "order_id": str(order_id),
+                "total_usd": str(total_usd),
+                "entries": [
+                    {
+                        "id": str(row.id),
+                        "role_name": row.role_name,
+                        "billing_mode": row.billing_mode,
+                        "provider": row.provider,
+                        "model_preset": row.model_preset,
+                        "resolved_model_is_fallback": row.resolved_model_is_fallback,
+                        "input_tokens": row.input_tokens,
+                        "output_tokens": row.output_tokens,
+                        "reasoning_tokens": row.reasoning_tokens,
+                        "cost_usd": str(row.cost_usd),
+                        "credit_delta": row.credit_delta,
+                        "reservation_state": row.reservation_state,
+                        "idempotency_key": row.idempotency_key,
+                        "created_at": row.created_at.isoformat(),
+                    }
+                    for row in rows
+                ],
+            }
+
     async def list_events(self, *, since_seq: int = 0, limit: int = 50) -> list[EventRow]:
         async with self._sessionmaker() as session:
             stmt = (

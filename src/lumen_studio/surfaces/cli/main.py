@@ -252,6 +252,15 @@ def get_order_cmd(
     typer.echo(json.dumps(_serialize_order(row), indent=2))
 
 
+@orders_app.command("costs")
+def get_order_costs_cmd(
+    order_id: Annotated[UUID, typer.Argument(help="Order UUID")],
+) -> None:
+    """Inspect itemized cost ledger entries and total USD reserved/settled for an order."""
+    payload = _run_with_bus(lambda bus: bus.get_order_costs(order_id))
+    typer.echo(json.dumps(payload, indent=2))
+
+
 @orders_app.command("approve-spend")
 def approve_spend_cmd(
     order_id: UUID,

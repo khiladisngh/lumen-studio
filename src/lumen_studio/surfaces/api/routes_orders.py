@@ -74,6 +74,18 @@ async def get_order(
     return _serialize_order(row)
 
 
+@router.get("/{order_id}/costs")
+async def get_order_costs(
+    order_id: UUID,
+    _actor: ActorDep,
+    bus: BusDep,
+) -> dict[str, object]:
+    try:
+        return await bus.get_order_costs(order_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
 @router.post("/{order_id}/approve-spend")
 async def approve_spend(
     order_id: UUID,

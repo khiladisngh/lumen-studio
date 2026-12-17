@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     blob_root: Path = Path("/var/lib/lumen/cas")
     environment: Literal["dev", "test", "prod"] = "dev"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    openrouter_api_key: SecretStr | None = None
+    openai_api_key: SecretStr | None = None
+    anthropic_api_key: SecretStr | None = None
+    google_api_key: SecretStr | None = None
 
     @field_validator("database_url")
     @classmethod
