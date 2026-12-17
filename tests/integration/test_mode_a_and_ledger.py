@@ -267,14 +267,21 @@ async def test_mode_a_bounded_fan_out_respects_concurrency_limit(
     executor = ModeAExecutor(sessionmaker, max_fanout_concurrency=2)
 
     active = 0
+    started = 0
     peak_active = 0
+    first_wave_ready = asyncio.Event()
 
     async def _slow_fn(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
-        nonlocal active, peak_active
+        nonlocal active, started, peak_active
         active += 1
+        started += 1
         peak_active = max(peak_active, active)
         try:
-            await asyncio.sleep(0.04)
+            if active == 2:
+                first_wave_ready.set()
+            elif started <= 2:
+                await asyncio.wait_for(first_wave_ready.wait(), timeout=5.0)
+            await asyncio.sleep(0.02)
             part = messages[0].parts[0]
             assert isinstance(part, UserPromptPart)
             prompt_text = str(part.content)

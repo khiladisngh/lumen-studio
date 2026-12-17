@@ -41,10 +41,12 @@ app = typer.Typer(name="lumen", help="Lumen Studio v2 Production House CLI")
 studios_app = typer.Typer(help="Manage Production House studios")
 orders_app = typer.Typer(help="Commission and inspect production orders")
 farm_app = typer.Typer(help="Inspect farm state and manage resource gates")
+agents_app = typer.Typer(help="Inspect agent routing policies and live fallbacks")
 plugins_app = typer.Typer(help="Inspect installed Studio plugins")
 app.add_typer(studios_app, name="studios")
 app.add_typer(orders_app, name="orders")
 app.add_typer(farm_app, name="farm")
+app.add_typer(agents_app, name="agents")
 app.add_typer(plugins_app, name="plugins")
 
 
@@ -410,6 +412,15 @@ def farm_gate_cmd(
             indent=2,
         )
     )
+
+
+@agents_app.command("routes")
+def agent_routes_cmd(
+    role: Annotated[str | None, typer.Option("--role", help="Inspect a single role")] = None,
+) -> None:
+    """Resolve live primary/fallback agent routes against active PG19 resource gates."""
+    payload = _run_with_bus(lambda bus: bus.get_agent_routes(role_name=role))
+    typer.echo(json.dumps(payload, indent=2))
 
 
 @plugins_app.command("list")

@@ -27,6 +27,7 @@ from lumen_studio.domain.studio import (
 )
 from lumen_studio.domain.types import (
     ActorKind,
+    BillingBoundaryError,
     GateRejectedError,
     HumanGateScope,
     JobKind,
@@ -39,6 +40,7 @@ from lumen_studio.domain.types import (
     VerdictOutcome,
     require_strict_bool,
 )
+from lumen_studio.infra.agents import AgentRouter, RoutePausedError
 from lumen_studio.infra.db.models import (
     EventRow,
     JobRow,
@@ -164,6 +166,43 @@ class CommandBus:
                 ],
                 "task_counts": {str(status): int(count) for status, count in counts_rows},
             }
+
+    async def get_agent_routes(self, *, role_name: str | None = None) -> list[dict[str, object]]:
+        router = AgentRouter(sessionmaker=self._sessionmaker)
+        paused = await router.active_paused_capabilities()
+        policies = [router.get_policy(role_name)] if role_name else router.list_policies()
+        report: list[dict[str, object]] = []
+        for policy in policies:
+            try:
+                route = router.resolve(policy.role_name, paused_capabilities=paused)
+                report.append(
+                    {
+                        "role_name": policy.role_name,
+                        "status": "ready",
+                        "allow_cross_mode_fallback": policy.allow_cross_mode_fallback,
+                        "max_usd": str(policy.max_usd) if policy.max_usd is not None else None,
+                        "resolved": route.model_dump(mode="json"),
+                    }
+                )
+            except BillingBoundaryError as exc:
+                report.append(
+                    {
+                        "role_name": policy.role_name,
+                        "status": "billing_boundary_blocked",
+                        "error": str(exc),
+                        "resolved": None,
+                    }
+                )
+            except RoutePausedError as exc:
+                report.append(
+                    {
+                        "role_name": policy.role_name,
+                        "status": "paused",
+                        "blocked_gates": list(exc.blocked_gates),
+                        "resolved": None,
+                    }
+                )
+        return report
 
     async def create_studio(
         self,
