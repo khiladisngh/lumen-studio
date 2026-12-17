@@ -3,14 +3,18 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from collections.abc import Callable
+from collections.abc import AsyncGenerator, Callable
 from pathlib import Path
 
 import pytest
+from alembic import command
 from alembic.config import Config
 from pydantic import SecretStr
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from lumen_studio.infra.config import Settings
+from lumen_studio.infra.db.engine import create_engine_and_sessionmaker
 
 
 def pytest_asyncio_loop_factories() -> dict[str, Callable[[], asyncio.AbstractEventLoop]]:
@@ -45,3 +49,45 @@ def alembic_config(pg_settings: Settings) -> Config:
     cfg.set_main_option("script_location", str(repo_root / "migrations"))
     cfg.set_main_option("sqlalchemy.url", pg_settings.database_url.get_secret_value())
     return cfg
+
+
+_ALL_DOMAIN_TABLES = (
+    "events",
+    "cost_ledger",
+    "job_worker_blocklist",
+    "task_deps",
+    "tasks",
+    "jobs",
+    "resource_gates",
+    "workers",
+    "qa_verdicts",
+    "external_bindings",
+    "asset_versions",
+    "order_deliverables",
+    "orders",
+    "studio_library_assets",
+    "studio_revisions",
+    "studios",
+)
+
+
+@pytest.fixture
+def migrated_pg19(alembic_config: Config) -> None:
+    """Ensure PG19 test schema is migrated to head synchronously before async loops run."""
+    command.upgrade(alembic_config, "head")
+
+
+@pytest.fixture
+async def pg_db(
+    migrated_pg19: None,
+    pg_settings: Settings,
+) -> AsyncGenerator[tuple[AsyncEngine, async_sessionmaker[AsyncSession]]]:
+    """Provide clean engine + sessionmaker with all 16 tables truncated per test."""
+    engine, sessionmaker = create_engine_and_sessionmaker(pg_settings)
+    try:
+        async with engine.begin() as conn:
+            table_list = ", ".join(_ALL_DOMAIN_TABLES)
+            await conn.execute(text(f"TRUNCATE TABLE {table_list} RESTART IDENTITY CASCADE"))
+        yield engine, sessionmaker
+    finally:
+        await engine.dispose()

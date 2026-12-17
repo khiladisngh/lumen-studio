@@ -6,18 +6,19 @@ import sys
 from logging.config import fileConfig
 
 from alembic import context
-from sqlalchemy import MetaData, pool
+from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
 from lumen_studio.infra.db.engine import normalize_async_database_url
+from lumen_studio.infra.db.models import Base
 
 config = context.config
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-target_metadata: MetaData | None = None
+target_metadata = Base.metadata
 
 
 def _resolve_url() -> str:

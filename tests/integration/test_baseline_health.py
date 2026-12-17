@@ -15,13 +15,8 @@ from lumen_studio.infra.db.engine import create_engine_and_sessionmaker
 from lumen_studio.surfaces.api.main import create_app
 
 
-@pytest.fixture
-def migrated_pg19(alembic_config: Config) -> None:
-    command.upgrade(alembic_config, "head")
-
-
 def test_alembic_upgrade_downgrade_roundtrip(alembic_config: Config) -> None:
-    command.upgrade(alembic_config, "0001_baseline")
+    command.upgrade(alembic_config, "head")
     command.downgrade(alembic_config, "base")
     command.upgrade(alembic_config, "head")
 
@@ -53,7 +48,7 @@ async def test_healthz_and_readyz_against_pg19(
     try:
         async with sessionmaker() as session:
             ver = await session.execute(text("SELECT version_num FROM alembic_version"))
-            assert ver.scalar_one() == "0001_baseline"
+            assert ver.scalar_one() == "0002_production_house"
     finally:
         await engine.dispose()
 
