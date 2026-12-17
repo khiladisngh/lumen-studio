@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import os
 import sys
-from collections.abc import AsyncGenerator, Callable
+from collections.abc import AsyncGenerator, Callable, Generator
 from pathlib import Path
 
 import pytest
@@ -24,19 +24,44 @@ def pytest_asyncio_loop_factories() -> dict[str, Callable[[], asyncio.AbstractEv
     return {"default": asyncio.new_event_loop}
 
 
-def get_test_database_url() -> str:
-    url = os.environ.get("LUMEN_TEST_DATABASE_URL") or os.environ.get("LUMEN_DATABASE_URL")
-    if not url:
-        raise RuntimeError(
-            "LUMEN_TEST_DATABASE_URL (or LUMEN_DATABASE_URL) must point to a real PostgreSQL 19 DB"
-        )
+def normalize_psycopg_url(url: str) -> str:
+    """Normalize Postgres connection URLs to SQLAlchemy psycopg3 driver syntax."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
+    if url.startswith("postgresql+psycopg2://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql+psycopg2://")
     return url
 
 
+@pytest.fixture(scope="session")
+def _pg_test_url() -> Generator[str]:
+    env_url = os.environ.get("LUMEN_TEST_DATABASE_URL") or os.environ.get("LUMEN_DATABASE_URL")
+    if env_url:
+        yield normalize_psycopg_url(env_url)
+        return
+
+    from testcontainers.community.postgres import PostgresContainer
+
+    try:
+        container = PostgresContainer("postgres:19-alpine", driver="psycopg")
+        container.start()
+    except Exception as exc:
+        raise RuntimeError(
+            "Unable to start testcontainers postgres:19-alpine; "
+            "start Docker or set LUMEN_TEST_DATABASE_URL / LUMEN_DATABASE_URL."
+        ) from exc
+    try:
+        yield normalize_psycopg_url(container.get_connection_url(driver="psycopg"))
+    finally:
+        container.stop()
+
+
 @pytest.fixture
-def pg_settings() -> Settings:
+def pg_settings(_pg_test_url: str) -> Settings:
     return Settings(
-        database_url=SecretStr(get_test_database_url()),
+        database_url=SecretStr(_pg_test_url),
         jwt_secret=SecretStr("integration-test-jwt-secret-min-32-chars!!"),
         environment="test",
     )

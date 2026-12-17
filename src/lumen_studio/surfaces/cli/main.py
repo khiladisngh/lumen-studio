@@ -15,14 +15,17 @@ from lumen_studio.domain.types import GateRejectedError, HumanGateScope
 from lumen_studio.infra.auth.tokens import TokenService
 from lumen_studio.infra.config import Settings, load_settings
 from lumen_studio.infra.db.engine import create_engine_and_sessionmaker
+from lumen_studio.sdk import PluginKind, PluginRegistry
 from lumen_studio.surfaces.api.main import create_app
 from lumen_studio.surfaces.mcp.server import export_mcp_tool_contracts
 
 app = typer.Typer(name="lumen", help="Lumen Studio v2 Production House CLI")
 studios_app = typer.Typer(help="Manage Production House studios")
 orders_app = typer.Typer(help="Commission and inspect production orders")
+plugins_app = typer.Typer(help="Inspect installed Studio plugins")
 app.add_typer(studios_app, name="studios")
 app.add_typer(orders_app, name="orders")
+app.add_typer(plugins_app, name="plugins")
 
 
 def _run_async[T](coro: Coroutine[Any, Any, T]) -> T:
@@ -99,6 +102,16 @@ def approve_spend_cmd(
             await engine.dispose()
 
     typer.echo(json.dumps(_run_async(_run()), indent=2))
+
+
+@plugins_app.command("list")
+def list_plugins_cmd(
+    kind: Annotated[PluginKind | None, typer.Option("--kind", help="Filter by plugin kind")] = None,
+) -> None:
+    """List discovered Studio plugins and manifests as JSON."""
+    registry = PluginRegistry.discover()
+    manifests = registry.list_by_kind(kind) if kind is not None else registry.list_all()
+    typer.echo(json.dumps([manifest.model_dump(mode="json") for manifest in manifests], indent=2))
 
 
 @app.command("gen-contracts")

@@ -29,6 +29,7 @@ dev = [
     "pytest-asyncio>=0.25.0",
     "ruff>=0.17.7",
     "tach>=0.35.3",
+    "testcontainers[postgres]>=4.10.0",
     "ty>=1.0.0",
 ]
 
