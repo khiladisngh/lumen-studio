@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import func, select, text
@@ -40,7 +40,12 @@ from lumen_studio.domain.types import (
     VerdictOutcome,
     require_strict_bool,
 )
-from lumen_studio.infra.agents import AgentRouter, RoutePausedError
+from lumen_studio.infra.agents import (
+    AgentRouter,
+    HeadlessCliExecutor,
+    ModeAExecutor,
+    RoutePausedError,
+)
 from lumen_studio.infra.db.models import (
     EventRow,
     JobRow,
@@ -55,6 +60,10 @@ from lumen_studio.infra.db.models import (
 )
 from lumen_studio.infra.db.repositories import UnitOfWork
 from lumen_studio.infra.farm.orchestrator import PgFarmOrchestrator, TaskSpec
+from lumen_studio.infra.judging import FunnelResult, JudgingFunnel, JudgingRequest
+
+if TYPE_CHECKING:
+    from pydantic_ai.models import Model
 
 
 def _canonical_sha256(data: dict[str, Any]) -> str:
@@ -587,6 +596,45 @@ class CommandBus:
             await self._notify_outbox(uow.session, "order.delivered", order.id)
             await uow.commit()
             return deliverable
+
+    async def evaluate_order_qa(
+        self,
+        actor: VerifiedActor,
+        req: JudgingRequest,
+        *,
+        router: AgentRouter | None = None,
+        mode_a: ModeAExecutor | None = None,
+        mode_b: HeadlessCliExecutor | None = None,
+        l2_model_override: Model | str | None = None,
+        correlation_id: str | None = None,
+    ) -> FunnelResult:
+        corr = correlation_id or req.correlation_id
+
+        async def _rework(
+            order_id: UUID,
+            target_step_key: str,
+            note: str,
+            idempotency_key: str,
+        ) -> list[UUID]:
+            return await self.submit_rework(
+                actor,
+                SubmitReworkCmd(
+                    order_id=order_id,
+                    target_step_key=target_step_key,
+                    note=note,
+                    idempotency_key=idempotency_key,
+                ),
+                correlation_id=corr,
+            )
+
+        funnel = JudgingFunnel(
+            self._sessionmaker,
+            router=router,
+            mode_a=mode_a,
+            mode_b=mode_b,
+            rework_handler=_rework,
+        )
+        return await funnel.evaluate(req, l2_model_override=l2_model_override)
 
     async def set_resource_gate(
         self,
