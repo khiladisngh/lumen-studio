@@ -312,7 +312,9 @@ def test_typer_cli_plugins_list_outputs_installed_workspace_plugins() -> None:
     res_all = runner.invoke(cli_app, ["plugins", "list"])
     assert res_all.exit_code == 0, res_all.output
     assert [(m["kind"], m["plugin_id"]) for m in json.loads(res_all.stdout)] == [
+        ("compiler", "hyperframes-blender"),
         ("integration", "lumen-social"),
+        ("studio", "faceless-explainer"),
     ]
 
     res_filtered = runner.invoke(cli_app, ["plugins", "list", "--kind", "integration"])

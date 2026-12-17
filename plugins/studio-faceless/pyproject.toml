@@ -1,0 +1,21 @@
+[project]
+name = "lumen-studio-faceless"
+version = "0.1.0"
+description = "Faceless explainer Studio and HyperFrames/Blender compiler plugins for Lumen Studio"
+requires-python = ">=3.14,<3.16"
+license = "MIT"
+dependencies = ["lumen-studio"]
+
+[project.entry-points."lumen_studio.plugins"]
+faceless-explainer = "lumen_studio_faceless.studio:FacelessExplainerStudioPlugin"
+hyperframes-blender = "lumen_studio_faceless.compiler:HyperframesBlenderCompilerPlugin"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lumen_studio_faceless"]
+
+[tool.uv.sources]
+lumen-studio = { workspace = true }

@@ -11,6 +11,7 @@ WORKDIR /app
 
 COPY pyproject.toml uv.lock README.md ./
 COPY plugins/integration-lumen-social/pyproject.toml ./plugins/integration-lumen-social/
+COPY plugins/studio-faceless/pyproject.toml ./plugins/studio-faceless/
 RUN uv sync --frozen --no-install-workspace --no-dev
 
 COPY src ./src

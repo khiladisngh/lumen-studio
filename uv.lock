@@ -11,6 +11,7 @@ resolution-markers = [
 members = [
     "lumen-int-social",
     "lumen-studio",
+    "lumen-studio-faceless",
 ]
 
 [[package]]
@@ -1027,6 +1028,7 @@ dev = [
 ]
 plugins = [
     { name = "lumen-int-social" },
+    { name = "lumen-studio-faceless" },
 ]
 
 [package.metadata]
@@ -1056,7 +1058,21 @@ dev = [
     { name = "testcontainers", extras = ["postgres"], specifier = ">=4.10.0" },
     { name = "ty", specifier = ">=1.0.0" },
 ]
-plugins = [{ name = "lumen-int-social", editable = "plugins/integration-lumen-social" }]
+plugins = [
+    { name = "lumen-int-social", editable = "plugins/integration-lumen-social" },
+    { name = "lumen-studio-faceless", editable = "plugins/studio-faceless" },
+]
+
+[[package]]
+name = "lumen-studio-faceless"
+version = "0.1.0"
+source = { editable = "plugins/studio-faceless" }
+dependencies = [
+    { name = "lumen-studio" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "lumen-studio", editable = "." }]
 
 [[package]]
 name = "mako"

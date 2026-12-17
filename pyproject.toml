@@ -37,16 +37,18 @@ dev = [
 ]
 plugins = [
     "lumen-int-social",
+    "lumen-studio-faceless",
 ]
 
 [tool.uv]
 default-groups = ["dev", "plugins"]
 
 [tool.uv.workspace]
-members = ["plugins/integration-lumen-social"]
+members = ["plugins/integration-lumen-social", "plugins/studio-faceless"]
 
 [tool.uv.sources]
 lumen-int-social = { workspace = true }
+lumen-studio-faceless = { workspace = true }
 
 [build-system]
 requires = ["hatchling>=1.25.0"]
@@ -76,4 +78,4 @@ select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC", "S"]
 python-version = "3.15"
 
 [tool.ty.src]
-include = ["src", "tests"]
+include = ["src", "plugins", "tests"]
