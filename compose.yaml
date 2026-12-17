@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:19-alpine
+    command:
+      - postgres
+      - -c
+      - shared_buffers=256MB
+      - -c
+      - max_connections=80
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set}
+    volumes:
+      - lumen_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+    restart: unless-stopped
+
+  studio-api:
+    image: ${LUMEN_STUDIO_IMAGE:-lumen-studio-api:local}
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      LUMEN_DATABASE_URL: ${LUMEN_DATABASE_URL:?LUMEN_DATABASE_URL must be set}
+      LUMEN_JWT_SECRET: ${LUMEN_JWT_SECRET:?LUMEN_JWT_SECRET must be set}
+      LUMEN_ENVIRONMENT: ${LUMEN_ENVIRONMENT:-prod}
+      LUMEN_LOG_LEVEL: ${LUMEN_LOG_LEVEL:-INFO}
+      LUMEN_BLOB_ROOT: /var/lib/lumen/cas
+    ports:
+      - "${LUMEN_API_BIND:-127.0.0.1:8795}:8795"
+    volumes:
+      - lumen_cas:/var/lib/lumen/cas
+    stop_grace_period: 30s
+    mem_limit: 768m
+    restart: unless-stopped
+
+volumes:
+  lumen_pgdata:
+  lumen_cas:
