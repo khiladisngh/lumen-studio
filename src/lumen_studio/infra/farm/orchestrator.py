@@ -436,6 +436,7 @@ class PgFarmOrchestrator:
         job_id: UUID,
         stage_key: str,
         step_key: str | None = None,
+        new_priority: OrderPriority | None = None,
     ) -> list[UUID]:
         tasks = list(
             (
@@ -489,10 +490,14 @@ class PgFarmOrchestrator:
             )
             row.status = TaskStatus.QUEUED.value if parents_ready else TaskStatus.PENDING.value
             row.available_at = now
+            if new_priority is not None:
+                row.priority = int(new_priority)
 
         job = await session.get(JobRow, job_id)
         if job is not None and to_reset:
             job.status = TaskStatus.QUEUED.value
+            if new_priority is not None:
+                job.priority = int(new_priority)
 
         return sorted(to_reset, key=str)
 

@@ -1,0 +1,557 @@
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import UTC, datetime
+from typing import Any
+from uuid import UUID, uuid4
+
+from sqlalchemy import func, select, text
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from lumen_studio.domain.agents import GateVerdict
+from lumen_studio.domain.commands import (
+    ApproveSpendCmd,
+    CreateStudioCmd,
+    CreateStudioRevisionCmd,
+    MarkOrderDeliveredCmd,
+    SubmitOrderCmd,
+    SubmitReworkCmd,
+    VerifiedActor,
+)
+from lumen_studio.domain.orders import DeliverableSpec, verify_deliverable_qa_gate
+from lumen_studio.domain.studio import (
+    RecipeStepSpec,
+    StudioRevisionSpec,
+    validate_multi_studio_recipe,
+)
+from lumen_studio.domain.types import (
+    ActorKind,
+    GateRejectedError,
+    HumanGateScope,
+    JobKind,
+    JudgeLayer,
+    JudgeScope,
+    OrderPriority,
+    OrderStatus,
+    RecipeValidationError,
+    StudioRole,
+    VerdictOutcome,
+    require_strict_bool,
+)
+from lumen_studio.infra.db.models import (
+    EventRow,
+    JobRow,
+    OrderDeliverableRow,
+    OrderRow,
+    QaVerdictRow,
+    StudioRevisionRow,
+    StudioRow,
+    TaskRow,
+)
+from lumen_studio.infra.db.repositories import UnitOfWork
+from lumen_studio.infra.farm.orchestrator import PgFarmOrchestrator, TaskSpec
+
+
+def _canonical_sha256(data: dict[str, Any]) -> str:
+    encoded = json.dumps(data, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+class CommandBus:
+    """Single transactional entrypoint backing REST, FastMCP /mcp, and CLI surfaces."""
+
+    def __init__(self, sessionmaker: async_sessionmaker[AsyncSession]) -> None:
+        self._sessionmaker = sessionmaker
+        self.farm = PgFarmOrchestrator(sessionmaker)
+
+    async def list_studios(self) -> list[StudioRow]:
+        async with UnitOfWork(self._sessionmaker) as uow:
+            return await uow.studios.list_studios()
+
+    async def get_order(self, order_id: UUID) -> OrderRow | None:
+        async with UnitOfWork(self._sessionmaker) as uow:
+            return await uow.orders.get(order_id)
+
+    async def list_events(self, *, since_seq: int = 0, limit: int = 50) -> list[EventRow]:
+        async with self._sessionmaker() as session:
+            stmt = (
+                select(EventRow)
+                .where(EventRow.seq > since_seq)
+                .order_by(EventRow.seq.asc())
+                .limit(limit)
+            )
+            return list((await session.execute(stmt)).scalars().all())
+
+    async def create_studio(
+        self,
+        actor: VerifiedActor,
+        cmd: CreateStudioCmd,
+        *,
+        correlation_id: str | None = None,
+    ) -> StudioRow:
+        corr = correlation_id or str(uuid4())
+        async with UnitOfWork(self._sessionmaker) as uow:
+            existing = await uow.studios.get_by_slug(cmd.slug)
+            if existing is not None:
+                raise ValueError(f"Studio slug {cmd.slug!r} already exists")
+            studio = await uow.studios.create_studio(
+                slug=cmd.slug,
+                display_name=cmd.display_name,
+                engine_plugin=cmd.engine_plugin,
+                studio_role=cmd.studio_role,
+            )
+            rev = await uow.studios.create_revision(
+                studio_id=studio.id,
+                rev_num=cmd.initial_revision.rev_num,
+                consumes_products=cmd.initial_revision.consumes_products,
+                produces_products=cmd.initial_revision.produces_products,
+                config_json=cmd.initial_revision.config_json,
+                config_sha256=_canonical_sha256(cmd.initial_revision.config_json),
+                changelog="Initial revision",
+                created_by_actor=actor.actor_id,
+            )
+            await uow.studios.set_active_revision(studio.id, rev.id)
+            await uow.events.append(
+                correlation_id=corr,
+                actor_kind=actor.actor_kind,
+                actor_id=actor.actor_id,
+                event_type="studio.created",
+                entity_type="studio",
+                entity_id=studio.id,
+                payload_json={"slug": studio.slug, "rev_num": rev.rev_num},
+            )
+            await self._notify_outbox(uow.session, "studio.created", studio.id)
+            await uow.commit()
+            return studio
+
+    async def create_studio_revision(
+        self,
+        actor: VerifiedActor,
+        cmd: CreateStudioRevisionCmd,
+        *,
+        correlation_id: str | None = None,
+    ) -> StudioRevisionRow:
+        corr = correlation_id or str(uuid4())
+        async with UnitOfWork(self._sessionmaker) as uow:
+            studio = await uow.studios.get_by_slug(cmd.studio_slug)
+            if studio is None:
+                raise LookupError(f"Unknown studio {cmd.studio_slug!r}")
+            next_num = await uow.studios.next_revision_num(studio.id)
+            rev = await uow.studios.create_revision(
+                studio_id=studio.id,
+                rev_num=max(next_num, cmd.revision.rev_num),
+                consumes_products=cmd.revision.consumes_products,
+                produces_products=cmd.revision.produces_products,
+                config_json=cmd.revision.config_json,
+                config_sha256=_canonical_sha256(cmd.revision.config_json),
+                changelog=cmd.changelog,
+                created_by_actor=actor.actor_id,
+            )
+            await uow.studios.set_active_revision(studio.id, rev.id)
+            await uow.events.append(
+                correlation_id=corr,
+                actor_kind=actor.actor_kind,
+                actor_id=actor.actor_id,
+                event_type="studio.revision_created",
+                entity_type="studio",
+                entity_id=studio.id,
+                payload_json={"slug": studio.slug, "rev_num": rev.rev_num},
+            )
+            await self._notify_outbox(uow.session, "studio.revision_created", studio.id)
+            await uow.commit()
+            return rev
+
+    async def submit_order(
+        self,
+        actor: VerifiedActor,
+        cmd: SubmitOrderCmd,
+        *,
+        correlation_id: str | None = None,
+    ) -> OrderRow:
+        corr = correlation_id or str(uuid4())
+        requires_paid = require_strict_bool(cmd.requires_paid_spend, field="requires_paid_spend")
+        async with UnitOfWork(self._sessionmaker) as uow:
+            existing = await uow.orders.get_by_idempotency_key(cmd.idempotency_key)
+            if existing is not None:
+                return existing
+
+            resolved_steps: list[RecipeStepSpec] = []
+            rev_id_by_step: dict[str, UUID] = {}
+            step_meta_by_key: dict[str, dict[str, Any]] = {}
+            for step_in in cmd.steps:
+                studio = await uow.studios.get_by_slug(step_in.studio_slug)
+                if studio is None:
+                    raise RecipeValidationError(
+                        f"Unknown studio {step_in.studio_slug!r} in step {step_in.step_key!r}"
+                    )
+                rev = await uow.studios.get_revision(studio.id, step_in.studio_rev_num)
+                if rev is None:
+                    raise RecipeValidationError(
+                        f"No matching revision for studio {step_in.studio_slug!r}"
+                    )
+                rev_spec = StudioRevisionSpec(
+                    studio_slug=studio.slug,
+                    rev_num=rev.rev_num,
+                    studio_role=StudioRole(studio.studio_role),
+                    consumes_products=list(rev.consumes_products),
+                    produces_products=list(rev.produces_products),
+                    config_json=dict(rev.config_json),
+                )
+                resolved_steps.append(
+                    RecipeStepSpec(
+                        step_key=step_in.step_key,
+                        revision=rev_spec,
+                        depends_on=list(step_in.depends_on),
+                    )
+                )
+                rev_id_by_step[step_in.step_key] = rev.id
+                step_meta_by_key[step_in.step_key] = {
+                    "studio_slug": studio.slug,
+                    "studio_rev_id": str(rev.id),
+                    "studio_rev_num": rev.rev_num,
+                    "depends_on": list(step_in.depends_on),
+                    "required_capabilities": list(step_in.required_capabilities),
+                    "slot_cost": dict(step_in.slot_cost),
+                }
+
+            ordered = validate_multi_studio_recipe(
+                resolved_steps, client_inputs=set(cmd.client_inputs)
+            )
+            snapshot = {
+                "client_inputs": list(cmd.client_inputs),
+                "ordered_steps": [
+                    {**step_meta_by_key[step.step_key], "step_key": step.step_key}
+                    for step in ordered
+                ],
+            }
+            initial_status = (
+                OrderStatus.WAITING_SPEND_APPROVAL.value
+                if requires_paid
+                else OrderStatus.QUEUED.value
+            )
+            order = OrderRow(
+                id=uuid4(),
+                idempotency_key=cmd.idempotency_key,
+                client_id=cmd.client_id,
+                external_ref=cmd.external_ref,
+                priority=int(cmd.priority),
+                deadline_at=cmd.deadline_at,
+                context_snapshot_json=dict(cmd.context_snapshot),
+                recipe_snapshot_json=snapshot,
+                budget_cap_json={
+                    "requires_paid_spend": requires_paid,
+                    "max_usd": str(cmd.max_usd),
+                },
+                status=initial_status,
+                webhook_url=cmd.webhook_url,
+            )
+            uow.session.add(order)
+            await uow.session.flush()
+
+            if not requires_paid:
+                await self._expand_order_to_job(uow.session, order, snapshot, corr)
+
+            await uow.events.append(
+                correlation_id=corr,
+                actor_kind=actor.actor_kind,
+                actor_id=actor.actor_id,
+                event_type="order.submitted",
+                entity_type="order",
+                entity_id=order.id,
+                payload_json={
+                    "client_id": order.client_id,
+                    "status": order.status,
+                    "step_count": len(ordered),
+                },
+            )
+            await self._notify_outbox(uow.session, "order.submitted", order.id)
+            await uow.commit()
+            return order
+
+    async def approve_spend(
+        self,
+        actor: VerifiedActor,
+        cmd: ApproveSpendCmd,
+        *,
+        correlation_id: str | None = None,
+    ) -> OrderRow:
+        approved = require_strict_bool(cmd.approved, field="approved")
+        if not actor.has_human_scope(HumanGateScope.APPROVE_SPEND):
+            raise GateRejectedError("Only a verified human holding human:approve_spend may approve")
+
+        corr = correlation_id or str(uuid4())
+        async with UnitOfWork(self._sessionmaker) as uow:
+            order = await uow.session.get(OrderRow, cmd.order_id, with_for_update=True)
+            if order is None:
+                raise LookupError(f"Unknown order {cmd.order_id}")
+            if order.status != OrderStatus.WAITING_SPEND_APPROVAL.value:
+                raise GateRejectedError(
+                    f"Order {order.id} is in status {order.status!r}, not waiting spend approval"
+                )
+
+            if approved:
+                order.spend_approved_by_human_at = datetime.now(UTC)
+                order.spend_approved_by_actor = actor.actor_id
+                order.status = OrderStatus.QUEUED.value
+                existing_job = (
+                    await uow.session.execute(
+                        select(JobRow.id).where(JobRow.order_id == order.id).limit(1)
+                    )
+                ).scalar_one_or_none()
+                if existing_job is None:
+                    await self._expand_order_to_job(
+                        uow.session, order, order.recipe_snapshot_json, corr
+                    )
+                event_type = "order.spend_approved"
+            else:
+                order.status = OrderStatus.CANCELED.value
+                event_type = "order.spend_rejected"
+
+            await uow.events.append(
+                correlation_id=corr,
+                actor_kind=actor.actor_kind,
+                actor_id=actor.actor_id,
+                event_type=event_type,
+                entity_type="order",
+                entity_id=order.id,
+                payload_json={"approved": approved, "note": cmd.note},
+            )
+            await self._notify_outbox(uow.session, event_type, order.id)
+            await uow.commit()
+            return order
+
+    async def submit_rework(
+        self,
+        actor: VerifiedActor,
+        cmd: SubmitReworkCmd,
+        *,
+        correlation_id: str | None = None,
+    ) -> list[UUID]:
+        corr = correlation_id or str(uuid4())
+        async with UnitOfWork(self._sessionmaker) as uow:
+            order = await uow.session.get(OrderRow, cmd.order_id, with_for_update=True)
+            if order is None:
+                raise LookupError(f"Unknown order {cmd.order_id}")
+
+            job = (
+                await uow.session.execute(
+                    select(JobRow)
+                    .where(JobRow.order_id == order.id)
+                    .order_by(JobRow.created_at.desc())
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+            if job is None:
+                raise LookupError(f"Order {order.id} has no farm job to rewind")
+
+            target_task = (
+                await uow.session.execute(
+                    select(TaskRow).where(
+                        TaskRow.job_id == job.id,
+                        TaskRow.step_key == cmd.target_step_key,
+                    )
+                )
+            ).scalar_one_or_none()
+            if target_task is None:
+                raise LookupError(
+                    f"Unknown step {cmd.target_step_key!r} on job {job.id} for order {order.id}"
+                )
+
+            rewound = await self.farm.rewind_from_stage_in_session(
+                uow.session,
+                job_id=job.id,
+                stage_key=target_task.stage_key,
+                step_key=cmd.target_step_key,
+                new_priority=OrderPriority.P0,
+            )
+            order.status = OrderStatus.REWORKING.value
+            await uow.events.append(
+                correlation_id=corr,
+                actor_kind=actor.actor_kind,
+                actor_id=actor.actor_id,
+                event_type="order.rework_requested",
+                entity_type="order",
+                entity_id=order.id,
+                payload_json={
+                    "target_step_key": cmd.target_step_key,
+                    "note": cmd.note,
+                    "rewound_tasks": [str(tid) for tid in rewound],
+                    "idempotency_key": cmd.idempotency_key,
+                },
+            )
+            await self._notify_outbox(uow.session, "order.rework_requested", order.id)
+            await uow.commit()
+            return rewound
+
+    async def mark_order_delivered(
+        self,
+        actor: VerifiedActor,
+        cmd: MarkOrderDeliveredCmd,
+        *,
+        correlation_id: str | None = None,
+    ) -> OrderDeliverableRow:
+        corr = correlation_id or str(uuid4())
+        async with UnitOfWork(self._sessionmaker) as uow:
+            order = await uow.session.get(OrderRow, cmd.order_id, with_for_update=True)
+            if order is None:
+                raise LookupError(f"Unknown order {cmd.order_id}")
+
+            qa_row = await uow.session.get(QaVerdictRow, cmd.qa_verdict_id)
+            if qa_row is None or qa_row.order_id != order.id:
+                raise GateRejectedError(
+                    f"QA verdict {cmd.qa_verdict_id} missing or belongs to another order"
+                )
+
+            pkg = DeliverableSpec(title=cmd.title, caption=cmd.caption, assets=cmd.assets)
+            verdict = GateVerdict(
+                layer=JudgeLayer(qa_row.layer),
+                scope=JudgeScope(qa_row.scope),
+                outcome=VerdictOutcome(qa_row.verdict),
+                package_digest_sha256=qa_row.package_digest_sha256,
+                proxy_total_bytes=qa_row.proxy_total_bytes,
+                cost_usd=qa_row.cost_usd,
+            )
+            digest = verify_deliverable_qa_gate(pkg, verdict)
+
+            next_ver = (
+                int(
+                    (
+                        await uow.session.execute(
+                            select(
+                                func.coalesce(func.max(OrderDeliverableRow.version_num), 0)
+                            ).where(OrderDeliverableRow.order_id == order.id)
+                        )
+                    ).scalar_one()
+                )
+                + 1
+            )
+
+            deliverable = OrderDeliverableRow(
+                id=uuid4(),
+                order_id=order.id,
+                version_num=next_ver,
+                title=cmd.title,
+                caption=cmd.caption,
+                assets_json=[
+                    {
+                        "slot_role": a.slot_role,
+                        "asset_version_id": str(a.asset_version_id),
+                        "sha256": a.sha256,
+                    }
+                    for a in cmd.assets
+                ],
+                content_digest_sha256=digest,
+                qa_verdict_id=qa_row.id,
+                cost_receipt_json=dict(cmd.cost_receipt),
+            )
+            uow.session.add(deliverable)
+            await uow.session.flush()
+
+            order.active_deliverable_id = deliverable.id
+            order.status = OrderStatus.DELIVERED.value
+            await uow.events.append(
+                correlation_id=corr,
+                actor_kind=actor.actor_kind,
+                actor_id=actor.actor_id,
+                event_type="order.delivered",
+                entity_type="order",
+                entity_id=order.id,
+                payload_json={
+                    "deliverable_id": str(deliverable.id),
+                    "version_num": deliverable.version_num,
+                    "content_digest_sha256": digest,
+                },
+            )
+            await self._notify_outbox(uow.session, "order.delivered", order.id)
+            await uow.commit()
+            return deliverable
+
+    async def set_resource_gate(
+        self,
+        actor: VerifiedActor,
+        *,
+        capability: str,
+        paused: bool,
+        paused_until: datetime | None,
+        reason: str,
+        correlation_id: str | None = None,
+    ) -> None:
+        is_paused = require_strict_bool(paused, field="paused")
+        corr = correlation_id or str(uuid4())
+        async with UnitOfWork(self._sessionmaker) as uow:
+            await self.farm.set_resource_gate_in_session(
+                uow.session,
+                capability=capability,
+                paused=is_paused,
+                paused_until=paused_until,
+                reason=reason,
+                actor=actor.actor_id,
+            )
+            await uow.events.append(
+                correlation_id=corr,
+                actor_kind=ActorKind(actor.actor_kind),
+                actor_id=actor.actor_id,
+                event_type="resource_gate.updated",
+                entity_type="order",
+                entity_id=uuid4(),
+                payload_json={"capability": capability, "paused": is_paused, "reason": reason},
+            )
+            await uow.commit()
+
+    async def _expand_order_to_job(
+        self,
+        session: AsyncSession,
+        order: OrderRow,
+        snapshot: dict[str, Any],
+        correlation_id: str,
+    ) -> UUID:
+        ordered_steps: list[dict[str, Any]] = list(snapshot.get("ordered_steps", []))
+        task_id_by_step: dict[str, UUID] = {}
+        task_specs: list[TaskSpec] = []
+        deps: list[tuple[UUID, UUID]] = []
+
+        for step in ordered_steps:
+            tid = uuid4()
+            step_key = str(step["step_key"])
+            task_id_by_step[step_key] = tid
+            caps = list(step.get("required_capabilities", [])) or ["cpu"]
+            slot_cost = dict(step.get("slot_cost", {})) or {"cpu": 1}
+            task_specs.append(
+                TaskSpec(
+                    id=tid,
+                    step_key=step_key,
+                    stage_key=step_key,
+                    studio_rev_id=UUID(str(step["studio_rev_id"])),
+                    task_type=f"studio:{step['studio_slug']}",
+                    required_capabilities=caps,
+                    slot_cost=slot_cost,
+                    idempotency_key=f"{order.idempotency_key}:{step_key}",
+                    input_refs={"client_inputs": list(snapshot.get("client_inputs", []))},
+                )
+            )
+
+        for step in ordered_steps:
+            tid = task_id_by_step[str(step["step_key"])]
+            for dep_step in step.get("depends_on", []):
+                deps.append((tid, task_id_by_step[str(dep_step)]))
+
+        return await self.farm.enqueue_job_in_session(
+            session,
+            order_id=order.id,
+            job_kind=JobKind.PRODUCE,
+            priority=OrderPriority(order.priority),
+            correlation_id=correlation_id,
+            tasks=task_specs,
+            deps=deps,
+            deadline_at=order.deadline_at,
+        )
+
+    async def _notify_outbox(self, session: AsyncSession, event_type: str, entity_id: UUID) -> None:
+        payload = json.dumps(
+            {"event_type": event_type, "entity_id": str(entity_id)},
+            separators=(",", ":"),
+        )
+        await session.execute(
+            text("SELECT pg_notify('lumen_events', :payload)"), {"payload": payload}
+        )
