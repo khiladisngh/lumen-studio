@@ -982,6 +982,7 @@ dependencies = [
     { name = "fastapi" },
     { name = "fastmcp" },
     { name = "genai-prices" },
+    { name = "httpx" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic" },
     { name = "pydantic-ai-slim", extra = ["anthropic", "google", "openai", "openrouter"] },
@@ -995,7 +996,6 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
-    { name = "httpx" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
     { name = "ruff" },
@@ -1010,6 +1010,7 @@ requires-dist = [
     { name = "fastapi", specifier = ">=0.168.1" },
     { name = "fastmcp", specifier = ">=4.2.0" },
     { name = "genai-prices", specifier = ">=0.4.0" },
+    { name = "httpx", specifier = ">=0.28.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.10" },
     { name = "pydantic", specifier = ">=2.14.4" },
     { name = "pydantic-ai-slim", extras = ["anthropic", "google", "openai", "openrouter"], specifier = ">=2.82.0" },
@@ -1023,7 +1024,6 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
-    { name = "httpx", specifier = ">=0.28.0" },
     { name = "pytest", specifier = ">=8.3.0" },
     { name = "pytest-asyncio", specifier = ">=0.25.0" },
     { name = "ruff", specifier = ">=0.17.7" },
