@@ -1,0 +1,27 @@
+source_roots = ["src"]
+forbid_circular_dependencies = true
+exclude = ["**/*__pycache__", "**/*egg-info", "**/docs", "**/tests", "**/migrations"]
+
+[[modules]]
+path = "lumen_studio.domain"
+depends_on = []
+
+[[modules]]
+path = "lumen_studio.sdk"
+depends_on = ["lumen_studio.domain"]
+
+[[modules]]
+path = "lumen_studio.infra"
+depends_on = ["lumen_studio.domain", "lumen_studio.sdk"]
+
+[[modules]]
+path = "lumen_studio.app"
+depends_on = ["lumen_studio.domain", "lumen_studio.sdk", "lumen_studio.infra"]
+
+[[modules]]
+path = "lumen_studio.surfaces"
+depends_on = ["lumen_studio.domain", "lumen_studio.sdk", "lumen_studio.infra", "lumen_studio.app"]
+
+[[modules]]
+path = "lumen_node"
+depends_on = ["lumen_studio.domain"]
