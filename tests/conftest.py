@@ -44,7 +44,7 @@ def pg_settings() -> Settings:
 
 @pytest.fixture
 def alembic_config(pg_settings: Settings) -> Config:
-    repo_root = Path(__file__).resolve().parents[2]
+    repo_root = Path(__file__).resolve().parents[1]
     cfg = Config(str(repo_root / "alembic.ini"))
     cfg.set_main_option("script_location", str(repo_root / "migrations"))
     cfg.set_main_option("sqlalchemy.url", pg_settings.database_url.get_secret_value())
