@@ -94,3 +94,6 @@ export {
   type SoundProfile,
   type SoundProviderProps,
 } from "./sound.js";
+
+export * from "../components/index.js";
+export * from "../icons/index.js";

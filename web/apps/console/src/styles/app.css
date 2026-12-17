@@ -1,0 +1,229 @@
+@import "tailwindcss";
+@import "@lumen/design-system/styles/tokens.css";
+@import "@lumen/design-system/styles/material.css";
+@import "@lumen/design-system/styles/components.css";
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--p-font-display);
+  font-size: var(--p-text-body);
+  line-height: 1.5;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* Workbench darkroom ambient mood bed */
+.workbench-ambient {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(62vmax circle at 18% -12%, var(--mood-key), transparent 65%),
+    radial-gradient(54vmax circle at 88% 108%, var(--mood-cool), transparent 65%),
+    radial-gradient(48vmax circle at 8% 92%, var(--mood-warm), transparent 68%);
+}
+
+/* Sticky top navigation bar */
+.workbench-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-radius: 0;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  border-bottom: 1px solid var(--hairline-subtle);
+  padding: var(--p-space-3) var(--p-space-6);
+}
+
+.workbench-header-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-4);
+  flex-wrap: wrap;
+}
+
+.workbench-main {
+  position: relative;
+  z-index: 1;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: var(--p-space-6) var(--p-space-6) var(--p-space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-6);
+}
+
+.workbench-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: var(--p-space-5);
+  align-items: start;
+}
+
+.workbench-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p-space-5);
+}
+
+.workbench-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p-space-4);
+}
+
+@media (max-width: 1024px) {
+  .workbench-hero-grid,
+  .workbench-grid-2,
+  .workbench-grid-3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Rich procedural OLED darkroom cinema backdrop for testing solid / frosted / liquid optics */
+.optics-stage {
+  position: relative;
+  min-height: 430px;
+  border-radius: var(--p-radius-media);
+  border: 1px solid var(--hairline-subtle);
+  overflow: hidden;
+  padding: var(--p-space-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--p-space-5);
+  background:
+    radial-gradient(circle at 18% 24%, color-mix(in srgb, var(--signal-render) 54%, transparent) 0%, transparent 46%),
+    radial-gradient(circle at 82% 22%, color-mix(in srgb, var(--signal-caution) 48%, transparent) 0%, transparent 42%),
+    radial-gradient(circle at 52% 76%, color-mix(in srgb, var(--signal-active-solid) 52%, transparent) 0%, transparent 50%),
+    radial-gradient(circle at 78% 82%, color-mix(in srgb, var(--signal-ok) 36%, transparent) 0%, transparent 44%),
+    repeating-linear-gradient(
+      90deg,
+      rgb(var(--p-white-rgb) / 0.05) 0,
+      rgb(var(--p-white-rgb) / 0.05) 1px,
+      transparent 1px,
+      transparent 48px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgb(var(--p-white-rgb) / 0.04) 0,
+      rgb(var(--p-white-rgb) / 0.04) 1px,
+      transparent 1px,
+      transparent 48px
+    ),
+    var(--bg-void);
+}
+
+.optics-floating-card {
+  padding: var(--p-space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+}
+
+.optics-composer {
+  border-radius: var(--composer-outer-radius);
+  padding: var(--composer-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--composer-pad);
+}
+
+.optics-composer-well {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  padding: var(--p-space-3) var(--p-space-4);
+  border-radius: var(--composer-inner-radius);
+  background: var(--glass-recessed-bg);
+  border: 1px solid var(--hairline-subtle);
+}
+
+/* Color & WCAG Swatch Tiles */
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--p-space-3);
+}
+
+.swatch-tile {
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  color: var(--ink-primary);
+  transition:
+    border-color var(--p-dur-press) var(--p-ease-ui-out),
+    transform var(--p-dur-press) var(--p-ease-ui-out);
+}
+
+.swatch-tile:hover {
+  border-color: var(--hairline-strong);
+}
+
+.swatch-tile:active {
+  transform: scale(var(--button-active-scale));
+}
+
+.swatch-preview {
+  height: 54px;
+  width: 100%;
+  border-bottom: 1px solid var(--hairline-subtle);
+}
+
+.swatch-info {
+  padding: var(--p-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+}
+
+/* Vector Icon Sheet */
+.icon-sheet-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: var(--p-space-3);
+}
+
+.icon-sheet-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--p-space-2);
+  padding: var(--p-space-4) var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  color: var(--ink-primary);
+}

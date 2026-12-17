@@ -5,27 +5,36 @@
   "type": "module",
   "exports": {
     ".": {
-      "types": "./dist/lib/index.d.ts",
-      "import": "./dist/lib/index.js"
+      "types": "./src/lib/index.ts",
+      "import": "./src/lib/index.ts"
+    },
+    "./components": {
+      "types": "./src/components/index.ts",
+      "import": "./src/components/index.ts"
+    },
+    "./icons": {
+      "types": "./src/icons/index.tsx",
+      "import": "./src/icons/index.tsx"
     },
     "./lens": {
-      "types": "./dist/lib/lens.d.ts",
-      "import": "./dist/lib/lens.js"
+      "types": "./src/lib/lens.ts",
+      "import": "./src/lib/lens.ts"
     },
     "./material": {
-      "types": "./dist/lib/material.d.ts",
-      "import": "./dist/lib/material.js"
+      "types": "./src/lib/material.tsx",
+      "import": "./src/lib/material.tsx"
     },
     "./motion": {
-      "types": "./dist/lib/motion.d.ts",
-      "import": "./dist/lib/motion.js"
+      "types": "./src/lib/motion.ts",
+      "import": "./src/lib/motion.ts"
     },
     "./sound": {
-      "types": "./dist/lib/sound.d.ts",
-      "import": "./dist/lib/sound.js"
+      "types": "./src/lib/sound.ts",
+      "import": "./src/lib/sound.ts"
     },
     "./styles/tokens.css": "./src/styles/tokens.css",
     "./styles/material.css": "./src/styles/material.css",
+    "./styles/components.css": "./src/styles/components.css",
     "./tokens.json": "./tokens/lumen-tokens.tokens.json"
   },
   "scripts": {
@@ -35,11 +44,18 @@
     "test": "vitest run",
     "build": "pnpm run tokens:check && tsc -p tsconfig.build.json"
   },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "clsx": "^2.1.1"
+  },
   "peerDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "react": "^19.1.6",
     "react-dom": "^19.1.5"
   }

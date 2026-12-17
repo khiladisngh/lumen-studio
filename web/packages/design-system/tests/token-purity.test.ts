@@ -1,17 +1,20 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.resolve(__dirname, "..");
-const srcRoot = path.join(pkgRoot, "src");
-const GENERATED_TOKENS_REL = "src/styles/tokens.css";
+const webRoot = path.resolve(pkgRoot, "..", "..");
+const dsSrcRoot = path.join(pkgRoot, "src");
+const consoleSrcRoot = path.join(webRoot, "apps", "console", "src");
+const GENERATED_TOKENS_REL = "packages/design-system/src/styles/tokens.css";
 
 const HEX_COLOR_RE = /#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\b/g;
 const HARDCODED_RADIUS_RE =
   /\bborder(?:-(?:top|bottom)-(?:left|right))?-radius\s*:\s*\d+(?:\.\d+)?px\b|\brounded-\[\d+(?:\.\d+)?px\]/gi;
 const TRANSITION_ALL_RE = /\btransition(?:-property)?\s*:\s*all\b|\btransition-all\b/gi;
+const UI_EMOJI_RE = /\p{Extended_Pictographic}/gu;
 const WINDOWS_PATH_RE = /\b[A-Za-z]:\\(?:Users|Fleet|Dev|Windows|Program)/gi;
 const WINDOWS_DRIVE_RE = /\b[CD]:\\/gi;
 const CGNAT_IP_RE = /\b100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3}\b/g;
@@ -51,7 +54,7 @@ function collectFiles(dir: string): string[] {
 }
 
 function toPosixRel(absPath: string): string {
-  return path.relative(pkgRoot, absPath).split(path.sep).join("/");
+  return path.relative(webRoot, absPath).split(path.sep).join("/");
 }
 
 function scanText(
@@ -78,6 +81,9 @@ function scanText(
     for (const m of line.matchAll(TRANSITION_ALL_RE)) {
       violations.push(`${relPath}:${lineno} forbidden transition-all ${m[0]}`);
     }
+    for (const m of line.matchAll(UI_EMOJI_RE)) {
+      violations.push(`${relPath}:${lineno} forbidden UI emoji ${m[0]}`);
+    }
     for (const m of line.matchAll(WINDOWS_PATH_RE)) {
       violations.push(`${relPath}:${lineno} host Windows path leak ${m[0]}`);
     }
@@ -94,10 +100,13 @@ function scanText(
   return violations;
 }
 
-describe("Design-system token purity & public hygiene", () => {
-  it("enforces zero raw #hex, pixel radii, transition:all, host leaks, or AI attribution in src/", () => {
-    const srcFiles = collectFiles(srcRoot);
-    expect(srcFiles.length).toBeGreaterThanOrEqual(6);
+describe("Workspace token purity & public hygiene", () => {
+  it("enforces zero raw #hex, pixel radii, transition:all, UI emojis, host leaks, or AI attribution across design-system and console src/", () => {
+    expect(existsSync(dsSrcRoot)).toBe(true);
+    expect(existsSync(consoleSrcRoot)).toBe(true);
+
+    const srcFiles = [...collectFiles(dsSrcRoot), ...collectFiles(consoleSrcRoot)];
+    expect(srcFiles.length).toBeGreaterThanOrEqual(15);
 
     const violations: string[] = [];
     for (const file of srcFiles) {
@@ -134,11 +143,12 @@ describe("Design-system token purity & public hygiene", () => {
       "color: #a8c7fa;",
       "border-radius: 12px;",
       "transition: all 150ms ease;",
+      "const badge = '\u{1F525} hot';",
       "const host = '100.64.12.9';",
       "const p = 'C:\\\\Users\\\\demo';",
       "const note = 'ai-generated copy';",
     ].join("\n");
     const hits = scanText("synthetic.css", sample);
-    expect(hits.length).toBeGreaterThanOrEqual(6);
+    expect(hits.length).toBeGreaterThanOrEqual(7);
   });
 });

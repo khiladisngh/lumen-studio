@@ -82,11 +82,25 @@
   "typography": {
     "fontFamily": {
       "display": {
-        "$value": ["Albert Sans", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        "$value": [
+          "Albert Sans Variable",
+          "Albert Sans",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Segoe UI",
+          "sans-serif"
+        ],
         "$type": "fontFamily"
       },
       "mono": {
-        "$value": ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        "$value": [
+          "JetBrains Mono Variable",
+          "JetBrains Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "Menlo",
+          "monospace"
+        ],
         "$type": "fontFamily"
       }
     },

@@ -171,7 +171,9 @@ describe("Token compiler & generated CSS", () => {
     expect(css).toContain("--p-emerald-300: #78d390;");
     expect(css).toContain("--p-amber-400: #f6c024;");
     expect(css).toContain("--p-coral-400: #fe6e6e;");
+    expect(css).toContain('"Albert Sans Variable"');
     expect(css).toContain('"Albert Sans"');
+    expect(css).toContain('"JetBrains Mono Variable"');
     expect(css).toContain('"JetBrains Mono"');
     expect(css).toContain("--lumen-glass-refraction:");
     expect(css).toContain("--lumen-glass-rim-depth:");
