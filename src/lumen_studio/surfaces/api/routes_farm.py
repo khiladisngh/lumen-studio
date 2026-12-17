@@ -40,6 +40,14 @@ class CompleteTaskRequest(BaseModel):
     fault_domain: FaultDomain | None = None
 
 
+@router.get("/status")
+async def farm_status(
+    _actor: ActorDep,
+    bus: BusDep,
+) -> dict[str, object]:
+    return await bus.get_farm_status()
+
+
 @router.post("/workers/register", status_code=status.HTTP_201_CREATED)
 async def register_worker(
     body: RegisterWorkerRequest,

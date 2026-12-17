@@ -10,7 +10,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from pydantic import SecretStr
-from sqlalchemy import text
+from sqlalchemy import create_engine, text
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from lumen_studio.infra.config import Settings
@@ -100,6 +100,20 @@ _ALL_DOMAIN_TABLES = (
 def migrated_pg19(alembic_config: Config) -> None:
     """Ensure PG19 test schema is migrated to head synchronously before async loops run."""
     command.upgrade(alembic_config, "head")
+
+
+@pytest.fixture
+def clean_pg19(migrated_pg19: None, pg_settings: Settings) -> Settings:
+    """Truncate all 16 PG19 tables synchronously for sync CliRunner integration tests."""
+    _ = migrated_pg19
+    sync_engine = create_engine(pg_settings.database_url.get_secret_value())
+    try:
+        with sync_engine.begin() as conn:
+            table_list = ", ".join(_ALL_DOMAIN_TABLES)
+            conn.execute(text(f"TRUNCATE TABLE {table_list} RESTART IDENTITY CASCADE"))
+        return pg_settings
+    finally:
+        sync_engine.dispose()
 
 
 @pytest.fixture

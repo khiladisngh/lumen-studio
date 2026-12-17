@@ -45,9 +45,11 @@ from lumen_studio.infra.db.models import (
     OrderDeliverableRow,
     OrderRow,
     QaVerdictRow,
+    ResourceGateRow,
     StudioRevisionRow,
     StudioRow,
     TaskRow,
+    WorkerRow,
 )
 from lumen_studio.infra.db.repositories import UnitOfWork
 from lumen_studio.infra.farm.orchestrator import PgFarmOrchestrator, TaskSpec
@@ -82,6 +84,55 @@ class CommandBus:
                 .limit(limit)
             )
             return list((await session.execute(stmt)).scalars().all())
+
+    async def get_farm_status(self) -> dict[str, object]:
+        async with self._sessionmaker() as session:
+            workers = list(
+                (await session.execute(select(WorkerRow).order_by(WorkerRow.name.asc())))
+                .scalars()
+                .all()
+            )
+            gates = list(
+                (
+                    await session.execute(
+                        select(ResourceGateRow).order_by(ResourceGateRow.capability.asc())
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            counts_rows = (
+                await session.execute(
+                    select(TaskRow.status, func.count(TaskRow.id)).group_by(TaskRow.status)
+                )
+            ).all()
+            return {
+                "workers": [
+                    {
+                        "id": str(w.id),
+                        "name": w.name,
+                        "status": w.status,
+                        "lazy_target_status": w.lazy_target_status,
+                        "os_platform": w.os_platform,
+                        "capabilities": list(w.capabilities),
+                        "slots_total": dict(w.slots_total),
+                        "slots_used": dict(w.slots_used),
+                        "last_heartbeat_at": w.last_heartbeat_at.isoformat(),
+                    }
+                    for w in workers
+                ],
+                "resource_gates": [
+                    {
+                        "capability": g.capability,
+                        "paused_until": g.paused_until.isoformat() if g.paused_until else None,
+                        "reason": g.reason,
+                        "updated_by": g.updated_by,
+                        "updated_at": g.updated_at.isoformat(),
+                    }
+                    for g in gates
+                ],
+                "task_counts": {str(status): int(count) for status, count in counts_rows},
+            }
 
     async def create_studio(
         self,
