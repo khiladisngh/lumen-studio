@@ -1,5 +1,16 @@
 """Dual-mode agent runtime adapters (Mode A direct API & Mode B headless CLIs)."""
 
+from lumen_studio.infra.agents.media_proxy import (
+    MAX_INLINE_MEDIA_BUDGET_BYTES,
+    VIDEO_EXTENSIONS,
+    MediaBudgetExceededError,
+    MediaProxyPlan,
+    VideoTranscoder,
+    ffmpeg_transcode_720p_proxy,
+    measure_attachments,
+    prepare_total_budget_media_proxy,
+    probe_duration_seconds,
+)
 from lumen_studio.infra.agents.mode_a import (
     USD_QUANT,
     ModeACallSpec,
@@ -7,6 +18,17 @@ from lumen_studio.infra.agents.mode_a import (
     ModeAResult,
     compute_run_cost_usd,
     resolve_model_string,
+)
+from lumen_studio.infra.agents.mode_b import (
+    MAX_INLINE_PROMPT_CHARS,
+    SUPPORTED_MODE_B_PROVIDERS,
+    HeadlessCliExecutor,
+    ModeBCallSpec,
+    ModeBFaultError,
+    ModeBResult,
+    build_cli_argv,
+    classify_mode_b_failure,
+    extract_json_object,
 )
 from lumen_studio.infra.agents.router import (
     DEFAULT_ROLE_POLICIES,
@@ -19,15 +41,33 @@ from lumen_studio.infra.agents.router import (
 
 __all__ = [
     "DEFAULT_ROLE_POLICIES",
+    "MAX_INLINE_MEDIA_BUDGET_BYTES",
+    "MAX_INLINE_PROMPT_CHARS",
+    "SUPPORTED_MODE_B_PROVIDERS",
     "USD_QUANT",
+    "VIDEO_EXTENSIONS",
     "AgentRouter",
+    "HeadlessCliExecutor",
+    "MediaBudgetExceededError",
+    "MediaProxyPlan",
     "ModeACallSpec",
     "ModeAExecutor",
     "ModeAResult",
+    "ModeBCallSpec",
+    "ModeBFaultError",
+    "ModeBResult",
     "ResolvedRoute",
     "RoleRoutePolicy",
     "RoutePausedError",
+    "VideoTranscoder",
+    "build_cli_argv",
     "capability_gate_for",
+    "classify_mode_b_failure",
     "compute_run_cost_usd",
+    "extract_json_object",
+    "ffmpeg_transcode_720p_proxy",
+    "measure_attachments",
+    "prepare_total_budget_media_proxy",
+    "probe_duration_seconds",
     "resolve_model_string",
 ]

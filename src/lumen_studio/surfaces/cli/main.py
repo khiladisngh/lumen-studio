@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import shutil
 import sys
 from collections.abc import Callable, Coroutine
 from datetime import UTC, datetime
@@ -26,6 +27,7 @@ from lumen_studio.domain.types import (
     HumanGateScope,
     RecipeValidationError,
 )
+from lumen_studio.infra.agents import VIDEO_EXTENSIONS, measure_attachments
 from lumen_studio.infra.auth.tokens import TokenService
 from lumen_studio.infra.config import Settings, load_settings
 from lumen_studio.infra.db.engine import create_engine_and_sessionmaker
@@ -420,6 +422,40 @@ def agent_routes_cmd(
 ) -> None:
     """Resolve live primary/fallback agent routes against active PG19 resource gates."""
     payload = _run_with_bus(lambda bus: bus.get_agent_routes(role_name=role))
+    typer.echo(json.dumps(payload, indent=2))
+
+
+@agents_app.command("media-check")
+def media_check_cmd(
+    files: Annotated[list[Path], typer.Argument(help="Media and reference files to measure")],
+    budget_mb: Annotated[
+        float, typer.Option("--budget-mb", help="Inline media budget in MiB")
+    ] = 16.0,
+) -> None:
+    """Measure combined byte budget across media and ref attachments before Mode B runs."""
+    if budget_mb <= 0:
+        _fail_json("--budget-mb must be > 0")
+    try:
+        measured = measure_attachments(files)
+    except FileNotFoundError as exc:
+        _fail_json(str(exc), cause=exc)
+
+    budget_bytes = int(budget_mb * 1024 * 1024)
+    total_bytes = sum(size for _, size in measured)
+    payload = {
+        "budget_bytes": budget_bytes,
+        "total_bytes": total_bytes,
+        "needs_proxy": total_bytes > budget_bytes,
+        "ffmpeg_available": shutil.which("ffmpeg") is not None,
+        "files": [
+            {
+                "path": str(path),
+                "bytes": size,
+                "is_video": path.suffix.lower() in VIDEO_EXTENSIONS,
+            }
+            for path, size in measured
+        ],
+    }
     typer.echo(json.dumps(payload, indent=2))
 
 
