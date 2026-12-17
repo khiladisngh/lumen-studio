@@ -7,6 +7,12 @@ resolution-markers = [
     "python_full_version < '3.15'",
 ]
 
+[manifest]
+members = [
+    "lumen-int-social",
+    "lumen-studio",
+]
+
 [[package]]
 name = "aiofile"
 version = "3.14.0"
@@ -974,9 +980,25 @@ wheels = [
 ]
 
 [[package]]
+name = "lumen-int-social"
+version = "0.1.0"
+source = { editable = "plugins/integration-lumen-social" }
+dependencies = [
+    { name = "httpx" },
+    { name = "lumen-studio" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = ">=0.28.0" },
+    { name = "lumen-studio", editable = "." },
+]
+
+[[package]]
 name = "lumen-studio"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["dev", "plugins"]
 dependencies = [
     { name = "alembic" },
     { name = "fastapi" },
@@ -1002,6 +1024,9 @@ dev = [
     { name = "tach" },
     { name = "testcontainers" },
     { name = "ty" },
+]
+plugins = [
+    { name = "lumen-int-social" },
 ]
 
 [package.metadata]
@@ -1031,6 +1056,7 @@ dev = [
     { name = "testcontainers", extras = ["postgres"], specifier = ">=4.10.0" },
     { name = "ty", specifier = ">=1.0.0" },
 ]
+plugins = [{ name = "lumen-int-social", editable = "plugins/integration-lumen-social" }]
 
 [[package]]
 name = "mako"

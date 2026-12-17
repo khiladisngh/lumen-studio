@@ -307,12 +307,18 @@ def test_sdk_layer_forbids_io_and_infra_imports() -> None:
                     )
 
 
-def test_typer_cli_plugins_list_outputs_json() -> None:
+def test_typer_cli_plugins_list_outputs_installed_workspace_plugins() -> None:
     runner = CliRunner()
     res_all = runner.invoke(cli_app, ["plugins", "list"])
     assert res_all.exit_code == 0, res_all.output
-    assert json.loads(res_all.stdout) == []
+    assert [(m["kind"], m["plugin_id"]) for m in json.loads(res_all.stdout)] == [
+        ("integration", "lumen-social"),
+    ]
 
     res_filtered = runner.invoke(cli_app, ["plugins", "list", "--kind", "integration"])
     assert res_filtered.exit_code == 0, res_filtered.output
-    assert json.loads(res_filtered.stdout) == []
+    assert [m["plugin_id"] for m in json.loads(res_filtered.stdout)] == ["lumen-social"]
+
+    res_empty = runner.invoke(cli_app, ["plugins", "list", "--kind", "agent"])
+    assert res_empty.exit_code == 0, res_empty.output
+    assert json.loads(res_empty.stdout) == []

@@ -35,6 +35,18 @@ dev = [
     "testcontainers[postgres]>=4.10.0",
     "ty>=1.0.0",
 ]
+plugins = [
+    "lumen-int-social",
+]
+
+[tool.uv]
+default-groups = ["dev", "plugins"]
+
+[tool.uv.workspace]
+members = ["plugins/integration-lumen-social"]
+
+[tool.uv.sources]
+lumen-int-social = { workspace = true }
 
 [build-system]
 requires = ["hatchling>=1.25.0"]

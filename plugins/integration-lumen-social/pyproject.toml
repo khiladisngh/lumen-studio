@@ -1,0 +1,23 @@
+[project]
+name = "lumen-int-social"
+version = "0.1.0"
+description = "Lumen Social commissioning-client integration plugin for Lumen Studio"
+requires-python = ">=3.14,<3.16"
+license = "MIT"
+dependencies = [
+    "lumen-studio",
+    "httpx>=0.28.0",
+]
+
+[project.entry-points."lumen_studio.plugins"]
+lumen-social = "lumen_int_social.plugin:LumenSocialIntegrationPlugin"
+
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lumen_int_social"]
+
+[tool.uv.sources]
+lumen-studio = { workspace = true }
