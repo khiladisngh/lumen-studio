@@ -1,0 +1,282 @@
+/* ==========================================================================
+   Lumen Studio v2 — Dark-Only Optical Glass Engine
+   Supports [data-material="solid"|"frosted"|"liquid"] across
+   [data-surface="panel"|"control"|"floating"|"accent"].
+   Zero raw hex literals; consumes Layer 1-3 custom properties from tokens.css.
+   ========================================================================== */
+
+/* Snapshot base tokens where the material root is declared so surfaces can thin them cleanly. */
+[data-material] {
+  --lumen-base-void: var(--bg-void);
+  --lumen-base-panel: var(--lumen-glass-bg, var(--surface-panel));
+  --lumen-base-elevated: var(--lumen-glass-bg, var(--surface-elevated));
+  --lumen-base-high: var(--surface-high);
+  --lumen-base-smoked: var(--lumen-glass-bg, var(--surface-elevated));
+  --lumen-base-dropdown: var(--lumen-glass-bg, var(--surface-elevated));
+  --lumen-base-ink-primary: var(--ink-primary);
+  --lumen-base-ink-pure: var(--ink-pure);
+  --lumen-base-ink-muted: var(--ink-muted);
+  --lumen-base-signal-active: var(--signal-active);
+  --lumen-base-signal-alarm: var(--signal-alarm);
+}
+
+/* Solid obsidian material: zero blur, grounded tonal depth, crisp top catch-light. */
+:where([data-material="solid"]) [data-surface] {
+  --surface-panel: var(--lumen-base-panel);
+  --surface-elevated: var(--lumen-base-elevated);
+  --surface-high: var(--lumen-base-high);
+  --glass-smoked-bg: var(--lumen-base-panel);
+  --glass-dropdown-bg: var(--lumen-base-elevated);
+  --ink-muted: var(--lumen-base-ink-muted);
+  --signal-active: var(--lumen-base-signal-active);
+  --signal-alarm: var(--lumen-base-signal-alarm);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-image: none;
+  box-shadow:
+    inset 0 1px 0 0 var(--hairline-subtle),
+    0 16px 38px -18px rgb(var(--p-black-rgb) / 0.52),
+    var(--tw-inset-shadow, 0 0 transparent),
+    var(--tw-inset-ring-shadow, 0 0 transparent),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent);
+}
+
+/* Smoked frosted material defaults. */
+:where([data-material="frosted"]) [data-surface] {
+  --lumen-t: var(--lumen-frosted-transparency, 28%);
+  --lumen-f: var(--lumen-frosted-fog, var(--p-blur-glass));
+  --lumen-shade: brightness(var(--lumen-glass-brightness, 0.82));
+}
+
+/* Crystal liquid glass material defaults. */
+:where([data-material="liquid"]) [data-surface] {
+  --lumen-t: var(--lumen-glass-transparency, 52%);
+  --lumen-f: var(--lumen-glass-fog, 3.5px);
+  --lumen-tint: var(--lumen-glass-tint, 100%);
+  --lumen-shade: brightness(var(--lumen-glass-brightness, 0.68));
+}
+
+/* Liquid surface thickness calibration by role. */
+:where([data-material="liquid"]) [data-surface]:where([data-surface="floating"]) {
+  --lumen-t: var(--lumen-glass-transparency, 52%);
+  --lumen-f: var(--lumen-glass-fog, 3.5px);
+  text-shadow: 0 1px 10px rgb(var(--p-black-rgb) / 0.58);
+}
+
+:where([data-material="liquid"]) [data-surface]:where([data-surface="control"]) {
+  --lumen-t: calc(var(--lumen-glass-transparency, 52%) * 0.88);
+  --lumen-f: calc(var(--lumen-glass-fog, 3.5px) * 0.5);
+}
+
+:where([data-material="liquid"]) [data-surface]:where([data-surface="panel"]) {
+  --lumen-t: var(--lumen-panel-transparency, calc(var(--lumen-glass-transparency, 52%) * 0.78));
+  --lumen-f: var(--lumen-panel-fog, calc(var(--lumen-glass-fog, 3.5px) * 2));
+}
+
+/* Shared Darkroom Frosted + Liquid optical base with directional specular rim. */
+:where([data-material="frosted"], [data-material="liquid"]) [data-surface] {
+  --surface-panel: color-mix(
+    in srgb,
+    color-mix(in srgb, transparent var(--lumen-t), var(--lumen-base-panel)) var(--lumen-tint, 100%),
+    transparent
+  );
+  --surface-elevated: color-mix(
+    in srgb,
+    color-mix(in srgb, transparent var(--lumen-t), var(--lumen-base-elevated)) var(--lumen-tint, 100%),
+    transparent
+  );
+  --surface-high: color-mix(
+    in srgb,
+    color-mix(in srgb, transparent var(--lumen-t), var(--lumen-base-high)) var(--lumen-tint, 100%),
+    transparent
+  );
+  --glass-smoked-bg: color-mix(
+    in srgb,
+    color-mix(in srgb, transparent var(--lumen-t), var(--lumen-base-smoked)) var(--lumen-tint, 100%),
+    transparent
+  );
+  --glass-dropdown-bg: color-mix(
+    in srgb,
+    color-mix(in srgb, transparent calc(var(--lumen-t) * 0.65), var(--lumen-base-dropdown)) var(--lumen-tint, 100%),
+    transparent
+  );
+  /* WCAG AA >= 4.5:1 lift for muted ink over translucent darkroom glass. */
+  --ink-muted: color-mix(in srgb, var(--lumen-base-ink-primary) 82%, var(--lumen-base-panel));
+  -webkit-backdrop-filter: blur(var(--lumen-f)) saturate(var(--lumen-glass-saturation, 165%)) var(--lumen-glass-shade, var(--lumen-shade, brightness(0.68)));
+  backdrop-filter: blur(var(--lumen-f)) saturate(var(--lumen-glass-saturation, 165%)) var(--lumen-glass-shade, var(--lumen-shade, brightness(0.68)));
+  box-shadow:
+    inset calc(var(--lumen-light-x, 0) * -1.4px) calc(var(--lumen-light-y, -1) * -1.4px) 0 0 rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.62)),
+    inset calc(var(--lumen-light-x, 0) * -1 * var(--lumen-glass-rim-depth, 3px)) calc(var(--lumen-light-y, -1) * -1 * var(--lumen-glass-rim-depth, 3px)) calc(var(--lumen-glass-rim-depth, 3px) * 1.45) calc(var(--lumen-glass-rim-depth, 3px) * -0.92) rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.34)),
+    inset 0 0 0 1px rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.16)),
+    inset calc(var(--lumen-light-x, 0) * 1.2px) calc(var(--lumen-light-y, -1) * 1.2px) 0 0 rgb(var(--p-black-rgb) / 0.38),
+    var(--shadow-glass),
+    var(--tw-inset-shadow, 0 0 transparent),
+    var(--tw-inset-ring-shadow, 0 0 transparent),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent);
+}
+
+/* WCAG AA >= 4.5:1 lift for destructive alarm ink/icons over non-accent translucent glass. */
+:where([data-material="frosted"], [data-material="liquid"]) [data-surface]:where(:not([data-surface="accent"])) {
+  --signal-alarm: color-mix(in srgb, var(--lumen-base-signal-alarm) 64%, var(--lumen-base-ink-pure));
+}
+
+/* Liquid glass without SVG lens (Safari, Firefox, off-screen culling, or opt-out): GPU blur + caustic bloom + Fresnel rim. */
+:where([data-material="liquid"]) [data-surface]:where(:not([data-lens])) {
+  -webkit-backdrop-filter: blur(var(--lumen-f)) saturate(var(--lumen-glass-saturation, 165%)) var(--lumen-glass-shade, var(--lumen-shade, brightness(0.68)));
+  backdrop-filter: blur(var(--lumen-f)) saturate(var(--lumen-glass-saturation, 165%)) var(--lumen-glass-shade, var(--lumen-shade, brightness(0.68)));
+  background-image:
+    radial-gradient(260px circle at var(--lumen-mx, 18%) var(--lumen-my, 12%), rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.16)), transparent 62%),
+    linear-gradient(135deg, rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.1)) 0%, transparent 42%, transparent 68%, rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.05)) 100%);
+  box-shadow:
+    inset calc(var(--lumen-light-x, 0) * -1.5px) calc(var(--lumen-light-y, -1) * -1.5px) 0 0 rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.68)),
+    inset calc(var(--lumen-light-x, 0) * 1px) calc(var(--lumen-light-y, -1) * 1px) 0 0 rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.24)),
+    inset 0 0 0 1px rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.2)),
+    inset 1px 0 3px 0 rgb(var(--p-chroma-cool-rgb) / calc(var(--lumen-glass-dispersion, 20%) * 0.55)),
+    inset -1px 0 3px 0 rgb(var(--p-chroma-warm-rgb) / calc(var(--lumen-glass-dispersion, 20%) * 0.45)),
+    inset 0 0 16px 0 rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.1)),
+    var(--shadow-glass),
+    var(--tw-inset-shadow, 0 0 transparent),
+    var(--tw-inset-ring-shadow, 0 0 transparent),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent);
+}
+
+/* Liquid glass with Chromium SVG refraction lens: displacement rim + blur + directional rim light map. */
+:where([data-material="liquid"]) [data-surface]:where([data-lens]) {
+  -webkit-backdrop-filter: var(--lumen-lens) blur(var(--lumen-f)) saturate(var(--lumen-glass-saturation, 165%)) var(--lumen-glass-shade, var(--lumen-shade, brightness(0.68)));
+  backdrop-filter: var(--lumen-lens) blur(var(--lumen-f)) saturate(var(--lumen-glass-saturation, 165%)) var(--lumen-glass-shade, var(--lumen-shade, brightness(0.68)));
+  background-image:
+    var(--lumen-rim, none),
+    radial-gradient(260px circle at var(--lumen-mx, 18%) var(--lumen-my, 12%), rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.16)), transparent 62%),
+    linear-gradient(135deg, rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.1)) 0%, transparent 42%, transparent 68%, rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.05)) 100%);
+  background-origin: border-box;
+  background-size: 100% 100%, auto, auto;
+  background-repeat: no-repeat;
+  box-shadow:
+    inset 0 10px 16px -12px rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.36)),
+    inset 0 -10px 18px -12px rgb(var(--p-black-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.45)),
+    var(--shadow-glass),
+    var(--tw-inset-shadow, 0 0 transparent),
+    var(--tw-inset-ring-shadow, 0 0 transparent),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent);
+}
+
+/* Opt-out surface (e.g. full-width bars): keeps blur and frosted catch-light without lens rim. */
+:where([data-material="liquid"]) [data-surface]:where([data-lumen-lens="off"]) {
+  background-image: none;
+  box-shadow:
+    inset 0 1px 0 0 rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.38)),
+    inset 0 0 0 1px rgb(var(--p-white-rgb) / calc(var(--lumen-glass-glare, 28%) * 0.16)),
+    var(--tw-inset-shadow, 0 0 transparent),
+    var(--tw-inset-ring-shadow, 0 0 transparent),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent);
+}
+
+/* Adaptive low-GPU scroll fast-path: drops only the SVG displacement pass while scrolling. */
+:where([data-lens-scroll]) [data-lens] {
+  -webkit-backdrop-filter: blur(var(--lumen-f)) saturate(var(--lumen-glass-saturation, 165%)) var(--lumen-glass-shade, var(--lumen-shade, brightness(0.68)));
+  backdrop-filter: blur(var(--lumen-f)) saturate(var(--lumen-glass-saturation, 165%)) var(--lumen-glass-shade, var(--lumen-shade, brightness(0.68)));
+}
+
+/* Nested glass-on-glass deduplication: inner panel or control shares the parent sheet without double blur. */
+:where([data-material] [data-surface]) [data-surface]:where([data-surface="panel"], [data-surface="control"]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-image: none;
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 transparent),
+    var(--tw-inset-ring-shadow, 0 0 transparent),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent);
+}
+
+/* Tactile press feedback on liquid controls (explicit property transitions only). */
+@media (prefers-reduced-motion: no-preference) {
+  :where([data-material="liquid"]:not([data-motion="reduced"], [data-motion="reduced"] *)) [data-surface="control"]:where(:not(input, textarea, [data-slot="slider-thumb"])) {
+    transition:
+      transform var(--p-dur-press) var(--p-ease-ui-out),
+      background-color var(--p-dur-press) var(--p-ease-ui-out),
+      border-color var(--p-dur-press) var(--p-ease-ui-out),
+      color var(--p-dur-press) var(--p-ease-ui-out);
+  }
+  :where([data-material="liquid"]:not([data-motion="reduced"], [data-motion="reduced"] *)) [data-surface="control"]:where(:not(input, textarea, [data-slot="slider-thumb"], :disabled, [aria-disabled="true"])):active {
+    transform: scale(var(--button-active-scale));
+  }
+}
+
+/* Colored accent glass (primary and alarm pills): maintains high contrast while catching top specular light. */
+:where([data-material="frosted"], [data-material="liquid"]) [data-surface]:where([data-surface="accent"]) {
+  --surface-panel: var(--lumen-base-panel);
+  --surface-elevated: var(--lumen-base-elevated);
+  --surface-high: var(--lumen-base-high);
+  --signal-active: color-mix(in srgb, var(--lumen-base-signal-active) 92%, transparent);
+  --signal-alarm: color-mix(in srgb, var(--lumen-base-signal-alarm) 92%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(var(--lumen-glass-saturation, 165%));
+  backdrop-filter: blur(8px) saturate(var(--lumen-glass-saturation, 165%));
+  background-image: linear-gradient(
+    135deg,
+    rgb(var(--p-white-rgb) / 0.24),
+    rgb(var(--p-white-rgb) / 0) 44%,
+    rgb(var(--p-white-rgb) / 0) 64%,
+    rgb(var(--p-white-rgb) / 0.1)
+  );
+  box-shadow:
+    inset 0 1px 0 0 rgb(var(--p-white-rgb) / 0.36),
+    inset 0 -1px 0 0 rgb(var(--p-black-rgb) / 0.24),
+    var(--tw-inset-shadow, 0 0 transparent),
+    var(--tw-inset-ring-shadow, 0 0 transparent),
+    var(--tw-ring-offset-shadow, 0 0 transparent),
+    var(--tw-ring-shadow, 0 0 transparent),
+    var(--tw-shadow, 0 0 transparent);
+}
+
+/* Accessibility solid fallbacks: reduced transparency, increased contrast, forced colors. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :where([data-material]) [data-surface] {
+    --surface-panel: var(--lumen-base-panel);
+    --surface-elevated: var(--lumen-base-elevated);
+    --surface-high: var(--lumen-base-high);
+    --glass-smoked-bg: var(--lumen-base-panel);
+    --glass-dropdown-bg: var(--lumen-base-elevated);
+    --ink-muted: var(--lumen-base-ink-muted);
+    --signal-active: var(--lumen-base-signal-active);
+    --signal-alarm: var(--lumen-base-signal-alarm);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: none;
+    text-shadow: none;
+    box-shadow:
+      var(--tw-inset-shadow, 0 0 transparent),
+      var(--tw-inset-ring-shadow, 0 0 transparent),
+      var(--tw-ring-offset-shadow, 0 0 transparent),
+      var(--tw-ring-shadow, 0 0 transparent),
+      var(--tw-shadow, 0 0 transparent);
+  }
+}
+
+@media (forced-colors: active) {
+  :where([data-material]) [data-surface] {
+    --surface-panel: var(--lumen-base-panel);
+    --surface-elevated: var(--lumen-base-elevated);
+    --surface-high: var(--lumen-base-high);
+    --glass-smoked-bg: var(--lumen-base-panel);
+    --glass-dropdown-bg: var(--lumen-base-elevated);
+    --ink-muted: var(--lumen-base-ink-muted);
+    --signal-active: var(--lumen-base-signal-active);
+    --signal-alarm: var(--lumen-base-signal-alarm);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-image: none;
+    text-shadow: none;
+  }
+}

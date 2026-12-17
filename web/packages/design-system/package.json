@@ -1,0 +1,46 @@
+{
+  "name": "@lumen/design-system",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/lib/index.d.ts",
+      "import": "./dist/lib/index.js"
+    },
+    "./lens": {
+      "types": "./dist/lib/lens.d.ts",
+      "import": "./dist/lib/lens.js"
+    },
+    "./material": {
+      "types": "./dist/lib/material.d.ts",
+      "import": "./dist/lib/material.js"
+    },
+    "./motion": {
+      "types": "./dist/lib/motion.d.ts",
+      "import": "./dist/lib/motion.js"
+    },
+    "./sound": {
+      "types": "./dist/lib/sound.d.ts",
+      "import": "./dist/lib/sound.js"
+    },
+    "./styles/tokens.css": "./src/styles/tokens.css",
+    "./styles/material.css": "./src/styles/material.css",
+    "./tokens.json": "./tokens/lumen-tokens.tokens.json"
+  },
+  "scripts": {
+    "tokens:build": "node scripts/build-tokens.mjs",
+    "tokens:check": "node scripts/build-tokens.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "pnpm run tokens:check && tsc -p tsconfig.build.json"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "react": "^19.1.6",
+    "react-dom": "^19.1.5"
+  }
+}

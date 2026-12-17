@@ -1,0 +1,241 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "$metadata": {
+    "name": "Lumen Studio v2 Design Tokens",
+    "version": "2.0.0",
+    "aesthetic": "OLED Darkroom · Smoked Frosted & Liquid Optical Glass · Concentration-First",
+    "wcagMinimum": "AA >= 4.5:1 body, AAA target >= 7.0:1 primary"
+  },
+  "color": {
+    "primitive": {
+      "black0": { "$value": "#000000", "$type": "color" },
+      "obsidian950": { "$value": "#0b0c0e", "$type": "color" },
+      "obsidian900": { "$value": "#141517", "$type": "color" },
+      "obsidian800": { "$value": "#1e1f22", "$type": "color" },
+      "obsidian700": { "$value": "#27282b", "$type": "color" },
+      "obsidian600": { "$value": "#34363a", "$type": "color" },
+      "pureWhite": { "$value": "#ffffff", "$type": "color" },
+      "alabaster50": { "$value": "#f1f3f4", "$type": "color" },
+      "neutral300": { "$value": "#bdc1c6", "$type": "color" },
+      "neutral400": { "$value": "#9aa0a6", "$type": "color" },
+      "blue300": { "$value": "#a8c7fa", "$type": "color" },
+      "blue600": { "$value": "#2b6ad2", "$type": "color" },
+      "cyan400": { "$value": "#37a1d2", "$type": "color" },
+      "emerald300": { "$value": "#78d390", "$type": "color" },
+      "amber400": { "$value": "#f6c024", "$type": "color" },
+      "coral400": { "$value": "#fe6e6e", "$type": "color" },
+      "smokedGlass": { "$value": "rgb(32 33 36 / 0.72)", "$type": "color" },
+      "recessedGlass": { "$value": "rgb(14 15 17 / 0.62)", "$type": "color" },
+      "smokedRgb": { "$value": "32 33 36", "$type": "other" },
+      "recessedRgb": { "$value": "14 15 17", "$type": "other" },
+      "whiteRgb": { "$value": "255 255 255", "$type": "other" },
+      "blackRgb": { "$value": "0 0 0", "$type": "other" },
+      "chromaCoolRgb": { "$value": "120 210 255", "$type": "other" },
+      "chromaWarmRgb": { "$value": "255 180 140", "$type": "other" }
+    },
+    "semantic": {
+      "bgVoid": { "$value": "{color.primitive.black0}", "$type": "color" },
+      "surfacePanel": { "$value": "{color.primitive.obsidian950}", "$type": "color" },
+      "surfaceElevated": { "$value": "{color.primitive.obsidian900}", "$type": "color" },
+      "surfaceHigh": { "$value": "{color.primitive.obsidian800}", "$type": "color" },
+      "surfacePillActive": { "$value": "{color.primitive.obsidian700}", "$type": "color" },
+      "surfaceHover": { "$value": "{color.primitive.obsidian600}", "$type": "color" },
+      "glassSmokedBg": { "$value": "{color.primitive.smokedGlass}", "$type": "color" },
+      "glassRecessedBg": { "$value": "{color.primitive.recessedGlass}", "$type": "color" },
+      "glassDropdownBg": { "$value": "rgb(32 33 36 / 0.88)", "$type": "color" },
+      "glassSpecularEdge": { "$value": "rgb(255 255 255 / 0.14)", "$type": "color" },
+      "glassRim": { "$value": "rgb(255 255 255 / 0.12)", "$type": "color" },
+      "focalPillBg": { "$value": "{color.primitive.alabaster50}", "$type": "color" },
+      "focalPillFg": { "$value": "{color.primitive.obsidian950}", "$type": "color" },
+      "hairlineSubtle": { "$value": "rgb(255 255 255 / 0.09)", "$type": "color" },
+      "hairlineStrong": { "$value": "rgb(255 255 255 / 0.22)", "$type": "color" },
+      "chipOkBg": { "$value": "rgb(26 40 32)", "$type": "color" },
+      "chipActiveBg": { "$value": "rgb(31 38 48)", "$type": "color" },
+      "chipCautionBg": { "$value": "rgb(45 38 20)", "$type": "color" },
+      "chipAlarmBg": { "$value": "rgb(46 25 27)", "$type": "color" },
+      "inkPure": { "$value": "{color.primitive.pureWhite}", "$type": "color" },
+      "inkPrimary": { "$value": "{color.primitive.alabaster50}", "$type": "color" },
+      "inkSecondary": { "$value": "{color.primitive.neutral300}", "$type": "color" },
+      "inkMuted": { "$value": "{color.primitive.neutral400}", "$type": "color" },
+      "inkOnSignal": { "$value": "{color.primitive.obsidian950}", "$type": "color" },
+      "signalActive": { "$value": "{color.primitive.blue300}", "$type": "color" },
+      "signalActiveSolid": { "$value": "{color.primitive.blue600}", "$type": "color" },
+      "signalRender": { "$value": "{color.primitive.cyan400}", "$type": "color" },
+      "signalOk": { "$value": "{color.primitive.emerald300}", "$type": "color" },
+      "signalCaution": { "$value": "{color.primitive.amber400}", "$type": "color" },
+      "signalAlarm": { "$value": "{color.primitive.coral400}", "$type": "color" }
+    },
+    "component": {
+      "btnPrimaryBg": { "$value": "{color.semantic.signalActive}", "$type": "color" },
+      "btnPrimaryFg": { "$value": "{color.semantic.inkOnSignal}", "$type": "color" },
+      "btnSolidBg": { "$value": "{color.semantic.signalActiveSolid}", "$type": "color" },
+      "btnSolidFg": { "$value": "{color.semantic.inkPure}", "$type": "color" },
+      "btnDangerBg": { "$value": "{color.semantic.signalAlarm}", "$type": "color" },
+      "btnDangerFg": { "$value": "{color.semantic.inkOnSignal}", "$type": "color" },
+      "inputBg": { "$value": "{color.semantic.surfaceElevated}", "$type": "color" },
+      "inputBorder": { "$value": "{color.semantic.hairlineSubtle}", "$type": "color" },
+      "inputFocusBorder": { "$value": "{color.semantic.signalActive}", "$type": "color" },
+      "inputErrorBorder": { "$value": "{color.semantic.signalAlarm}", "$type": "color" },
+      "railActiveBg": { "$value": "{color.semantic.surfacePillActive}", "$type": "color" }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "display": {
+        "$value": ["Albert Sans", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        "$type": "fontFamily"
+      },
+      "mono": {
+        "$value": ["JetBrains Mono", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        "$type": "fontFamily"
+      }
+    },
+    "scale": {
+      "displayHero": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.display}",
+          "fontSize": "2.5rem",
+          "fontWeight": 600,
+          "lineHeight": 1.3,
+          "letterSpacing": "-0.025em"
+        },
+        "$type": "typography"
+      },
+      "pageTitle": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.display}",
+          "fontSize": "1.75rem",
+          "fontWeight": 600,
+          "lineHeight": 1.32,
+          "letterSpacing": "-0.02em"
+        },
+        "$type": "typography"
+      },
+      "sectionHeading": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.display}",
+          "fontSize": "1.25rem",
+          "fontWeight": 600,
+          "lineHeight": 1.35,
+          "letterSpacing": "-0.015em"
+        },
+        "$type": "typography"
+      },
+      "cardTitle": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.display}",
+          "fontSize": "1rem",
+          "fontWeight": 600,
+          "lineHeight": 1.35,
+          "letterSpacing": "-0.01em"
+        },
+        "$type": "typography"
+      },
+      "body": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.display}",
+          "fontSize": "0.875rem",
+          "fontWeight": 400,
+          "lineHeight": 1.5,
+          "letterSpacing": "0em"
+        },
+        "$type": "typography"
+      },
+      "monoTelemetry": {
+        "$value": {
+          "fontFamily": "{typography.fontFamily.mono}",
+          "fontSize": "0.75rem",
+          "fontWeight": 500,
+          "lineHeight": 1.45,
+          "letterSpacing": "0em"
+        },
+        "$type": "typography"
+      }
+    }
+  },
+  "dimension": {
+    "space": {
+      "1": { "$value": "4px", "$type": "dimension" },
+      "2": { "$value": "6px", "$type": "dimension" },
+      "3": { "$value": "8px", "$type": "dimension" },
+      "4": { "$value": "12px", "$type": "dimension" },
+      "5": { "$value": "16px", "$type": "dimension" },
+      "6": { "$value": "24px", "$type": "dimension" },
+      "7": { "$value": "32px", "$type": "dimension" },
+      "8": { "$value": "48px", "$type": "dimension" }
+    },
+    "radius": {
+      "xs": { "$value": "4px", "$type": "dimension" },
+      "sm": { "$value": "8px", "$type": "dimension" },
+      "md": { "$value": "12px", "$type": "dimension" },
+      "card": { "$value": "16px", "$type": "dimension" },
+      "panel": { "$value": "20px", "$type": "dimension" },
+      "media": { "$value": "22px", "$type": "dimension" },
+      "composer": { "$value": "28px", "$type": "dimension" },
+      "hero": { "$value": "30px", "$type": "dimension" },
+      "pill": { "$value": "9999px", "$type": "dimension" }
+    },
+    "blur": {
+      "glass": { "$value": "44px", "$type": "dimension" },
+      "dock": { "$value": "36px", "$type": "dimension" },
+      "rampMax": { "$value": "22px", "$type": "dimension" }
+    },
+    "control": {
+      "heightSm": { "$value": "32px", "$type": "dimension" },
+      "heightMd": { "$value": "40px", "$type": "dimension" },
+      "heightLg": { "$value": "48px", "$type": "dimension" },
+      "touchMin": { "$value": "44px", "$type": "dimension" },
+      "railThumb": { "$value": "28px", "$type": "dimension" },
+      "railCollapsed": { "$value": "64px", "$type": "dimension" },
+      "railExpanded": { "$value": "232px", "$type": "dimension" },
+      "iconDefault": { "$value": "20px", "$type": "dimension" },
+      "iconStroke": { "$value": "1.5px", "$type": "dimension" }
+    }
+  },
+  "duration": {
+    "instant": { "$value": "0ms", "$type": "duration" },
+    "press": { "$value": "140ms", "$type": "duration" },
+    "state": { "$value": "220ms", "$type": "duration" },
+    "overlay": { "$value": "260ms", "$type": "duration" },
+    "drawer": { "$value": "380ms", "$type": "duration" },
+    "hold": { "$value": "2000ms", "$type": "duration" },
+    "staggerStep": { "$value": "30ms", "$type": "duration" },
+    "ambient": { "$value": "900ms", "$type": "duration" }
+  },
+  "cubicBezier": {
+    "outExpo": { "$value": [0.16, 1, 0.3, 1], "$type": "cubicBezier" },
+    "uiOut": { "$value": [0.23, 1, 0.32, 1], "$type": "cubicBezier" },
+    "uiInOut": { "$value": [0.77, 0, 0.175, 1], "$type": "cubicBezier" },
+    "drawer": { "$value": [0.32, 0.72, 0, 1], "$type": "cubicBezier" },
+    "inExpo": { "$value": [0.7, 0, 0.84, 0], "$type": "cubicBezier" },
+    "ambient": { "$value": [0.2, 0, 0, 1], "$type": "cubicBezier" }
+  },
+  "shadow": {
+    "none": { "$value": "none", "$type": "shadow" },
+    "insetSpecular": { "$value": "inset 0 1px 0 rgb(255 255 255 / 0.14)", "$type": "shadow" },
+    "popover": { "$value": "0 14px 34px -8px rgb(0 0 0 / 0.82)", "$type": "shadow" },
+    "stack": { "$value": "0 12px 26px -8px rgb(0 0 0 / 0.80)", "$type": "shadow" },
+    "glass": { "$value": "0 22px 48px -12px rgb(0 0 0 / 0.75)", "$type": "shadow" }
+  },
+  "glass": {
+    "bg": { "$value": "{color.semantic.surfaceElevated}", "$type": "color" },
+    "saturation": { "$value": "165%", "$type": "other" },
+    "brightness": { "$value": "0.68", "$type": "number" },
+    "fog": { "$value": "3.5px", "$type": "dimension" },
+    "transparency": { "$value": "52%", "$type": "other" },
+    "tint": { "$value": "100%", "$type": "other" },
+    "panelFog": { "$value": "9px", "$type": "dimension" },
+    "panelTransparency": { "$value": "42%", "$type": "other" },
+    "frostedFog": { "$value": "{dimension.blur.glass}", "$type": "dimension" },
+    "frostedTransparency": { "$value": "28%", "$type": "other" },
+    "refraction": { "$value": "130%", "$type": "other" },
+    "rimWidth": { "$value": "20px", "$type": "dimension" },
+    "dispersion": { "$value": "20%", "$type": "other" },
+    "glare": { "$value": "28%", "$type": "other" },
+    "rimDepth": { "$value": "3px", "$type": "dimension" },
+    "lightAngle": { "$value": "0", "$type": "number" },
+    "lightX": { "$value": "0", "$type": "number" },
+    "lightY": { "$value": "-1", "$type": "number" },
+    "satGlass": { "$value": "180%", "$type": "other" }
+  }
+}

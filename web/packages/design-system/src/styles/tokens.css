@@ -1,0 +1,376 @@
+/* ==========================================================================
+   GENERATED FILE — DO NOT EDIT DIRECTLY.
+   Source: tokens/lumen-tokens.tokens.json
+   Regenerate: pnpm tokens:build | Verify: pnpm tokens:check
+   Three-layer architecture: Primitives -> Semantic -> Component + @theme inline
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* === LAYER 1: PRIMITIVES === */
+  --p-black-0: #000000;
+  --p-obsidian-950: #0b0c0e;
+  --p-obsidian-900: #141517;
+  --p-obsidian-800: #1e1f22;
+  --p-obsidian-700: #27282b;
+  --p-obsidian-600: #34363a;
+
+  --p-smoked-rgb: 32 33 36;
+  --p-recessed-rgb: 14 15 17;
+  --p-white-rgb: 255 255 255;
+  --p-black-rgb: 0 0 0;
+  --p-chroma-cool-rgb: 120 210 255;
+  --p-chroma-warm-rgb: 255 180 140;
+
+  --p-smoked-glass: rgb(32 33 36 / 0.72);
+  --p-recessed-glass: rgb(14 15 17 / 0.62);
+
+  --p-pure-white: #ffffff;
+  --p-alabaster-50: #f1f3f4;
+  --p-neutral-300: #bdc1c6;
+  --p-neutral-400: #9aa0a6;
+
+  --p-blue-300: #a8c7fa;
+  --p-blue-600: #2b6ad2;
+  --p-cyan-400: #37a1d2;
+  --p-emerald-300: #78d390;
+  --p-amber-400: #f6c024;
+  --p-coral-400: #fe6e6e;
+
+  /* 4px-anchored Spacing Scale */
+  --p-space-1: 4px;
+  --p-space-2: 6px;
+  --p-space-3: 8px;
+  --p-space-4: 12px;
+  --p-space-5: 16px;
+  --p-space-6: 24px;
+  --p-space-7: 32px;
+  --p-space-8: 48px;
+
+  /* Radii Scale (Concentric Nesting Grammar) */
+  --p-radius-xs: 4px;
+  --p-radius-sm: 8px;
+  --p-radius-md: 12px;
+  --p-radius-card: 16px;
+  --p-radius-lg: 20px;
+  --p-radius-panel: 20px;
+  --p-radius-media: 22px;
+  --p-radius-composer: 28px;
+  --p-radius-hero: 30px;
+  --p-radius-pill: 9999px;
+
+  /* Glass & Optics Primitives */
+  --p-blur-glass: 44px;
+  --p-sat-glass: 180%;
+  --p-blur-dock: 36px;
+  --p-blur-ramp-max: 22px;
+
+  /* Motion Timing & Physics */
+  --p-dur-instant: 0ms;
+  --p-dur-press: 140ms;
+  --p-dur-state: 220ms;
+  --p-dur-overlay: 260ms;
+  --p-dur-drawer: 380ms;
+  --p-dur-hold: 2000ms;
+  --p-stagger-step: 30ms;
+  --p-dur-ambient: 900ms;
+
+  --p-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --p-ease-ui-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --p-ease-ui-inout: cubic-bezier(0.77, 0, 0.175, 1);
+  --p-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --p-ease-in-expo: cubic-bezier(0.7, 0, 0.84, 0);
+  --p-ease-in-out: cubic-bezier(0.2, 0, 0, 1);
+  --p-ease-ambient: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Typography */
+  --p-font-display: "Albert Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --p-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --p-text-display: 2.5rem;
+  --p-text-headline: 1.75rem;
+  --p-text-section: 1.25rem;
+  --p-text-title: 1rem;
+  --p-text-body: 0.875rem;
+  --p-text-label: 0.75rem;
+
+  /* === LAYER 2: SEMANTIC === */
+  --bg-void: var(--p-black-0);
+  --surface-panel: var(--p-obsidian-950);
+  --surface-elevated: var(--p-obsidian-900);
+  --surface-high: var(--p-obsidian-800);
+  --surface-pill-active: var(--p-obsidian-700);
+  --surface-hover: var(--p-obsidian-600);
+
+  --glass-alpha: 0.72;
+  --glass-specular-alpha: 0.14;
+  --glass-rim-alpha: 0.12;
+  --glass-smoked-bg: rgb(var(--p-smoked-rgb) / var(--glass-alpha));
+  --glass-recessed-bg: rgb(var(--p-recessed-rgb) / 0.62);
+  --glass-dropdown-bg: rgb(var(--p-smoked-rgb) / 0.88);
+  --glass-specular-edge: rgb(var(--p-white-rgb) / var(--glass-specular-alpha));
+  --glass-rim: rgb(var(--p-white-rgb) / var(--glass-rim-alpha));
+  --focal-pill-bg: var(--p-alabaster-50);
+  --focal-pill-fg: var(--p-obsidian-950);
+  --hairline-subtle: rgb(var(--p-white-rgb) / 0.09);
+  --hairline-strong: rgb(var(--p-white-rgb) / 0.22);
+  --chip-ok-bg: rgb(26 40 32);
+  --chip-active-bg: rgb(31 38 48);
+  --chip-caution-bg: rgb(45 38 20);
+  --chip-alarm-bg: rgb(46 25 27);
+
+  --ink-pure: var(--p-pure-white);
+  --ink-primary: var(--p-alabaster-50);
+  --ink-secondary: var(--p-neutral-300);
+  --ink-muted: var(--p-neutral-400);
+  --ink-on-light: var(--p-obsidian-950);
+
+  --signal-active: var(--p-blue-300);
+  --signal-active-solid: var(--p-blue-600);
+  --signal-render: var(--p-cyan-400);
+  --signal-ok: var(--p-emerald-300);
+  --signal-caution: var(--p-amber-400);
+  --signal-alarm: var(--p-coral-400);
+
+  --mood-key: color-mix(in srgb, var(--p-cyan-400) 11%, transparent);
+  --mood-cool: color-mix(in srgb, var(--p-emerald-300) 5%, transparent);
+  --mood-warm: color-mix(in srgb, var(--p-blue-300) 6%, transparent);
+
+  --shadow-none: none;
+  --shadow-inset-specular: inset 0 1px 0 var(--glass-specular-edge);
+  --shadow-popover: 0 14px 34px -8px rgb(var(--p-black-rgb) / 0.82);
+  --shadow-glass: 0 22px 48px -12px rgb(var(--p-black-rgb) / 0.75);
+  --shadow-stack: 0 12px 26px -8px rgb(var(--p-black-rgb) / 0.80);
+
+  /* Optical Glass Engine Defaults */
+  --lumen-glass-bg: var(--surface-elevated);
+  --lumen-glass-saturation: 165%;
+  --lumen-glass-brightness: 0.68;
+  --lumen-glass-fog: 3.5px;
+  --lumen-glass-transparency: 52%;
+  --lumen-glass-tint: 100%;
+  --lumen-panel-fog: 9px;
+  --lumen-panel-transparency: 42%;
+  --lumen-frosted-fog: var(--p-blur-glass);
+  --lumen-frosted-transparency: 28%;
+  --lumen-glass-refraction: 130%;
+  --lumen-glass-rim-width: 20px;
+  --lumen-glass-dispersion: 20%;
+  --lumen-glass-glare: 28%;
+  --lumen-glass-rim-depth: 3px;
+  --lumen-glass-light-angle: 0;
+  --lumen-light-x: 0;
+  --lumen-light-y: -1;
+
+  /* === LAYER 3: COMPONENT === */
+  --btn-primary-bg: var(--signal-active);
+  --btn-primary-fg: var(--ink-on-light);
+  --btn-solid-bg: var(--signal-active-solid);
+  --btn-solid-fg: var(--ink-pure);
+  --btn-danger-bg: var(--signal-alarm);
+  --btn-danger-fg: var(--ink-on-light);
+  --input-bg: var(--surface-elevated);
+  --input-border: var(--hairline-subtle);
+  --input-focus-border: var(--signal-active);
+  --input-error-border: var(--signal-alarm);
+  --rail-active-bg: var(--surface-pill-active);
+
+  --radius: var(--p-radius-panel);
+  --composer-outer-radius: var(--p-radius-composer);
+  --composer-pad: var(--p-space-2);
+  --composer-inner-radius: calc(var(--composer-outer-radius) - var(--composer-pad));
+  --composer-blur: var(--p-blur-glass);
+  --composer-sat: var(--p-sat-glass);
+  --card-surface-radius: var(--p-radius-card);
+  --card-media-radius: var(--p-radius-media);
+  --rail-thumb-size: 28px;
+  --rail-collapsed-w: 64px;
+  --rail-expanded-w: 232px;
+  --control-h-sm: 32px;
+  --control-h-md: 40px;
+  --control-h-lg: 48px;
+  --touch-target-min: 44px;
+  --icon-size-default: 20px;
+  --icon-stroke: 1.5px;
+  --button-active-scale: 0.97;
+}
+
+/* === TAILWIND CSS v4 @theme inline BRIDGE === */
+@theme inline {
+  --color-void: var(--bg-void);
+  --color-panel: var(--surface-panel);
+  --color-elevated: var(--surface-elevated);
+  --color-surface-high: var(--surface-high);
+  --color-pill-active: var(--surface-pill-active);
+  --color-surface-hover: var(--surface-hover);
+  --color-focal-pill: var(--focal-pill-bg);
+  --color-focal-pill-fg: var(--focal-pill-fg);
+  --color-ink-pure: var(--ink-pure);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-on-light: var(--ink-on-light);
+  --color-signal-active: var(--signal-active);
+  --color-signal-active-solid: var(--signal-active-solid);
+  --color-signal-render: var(--signal-render);
+  --color-signal-ok: var(--signal-ok);
+  --color-signal-caution: var(--signal-caution);
+  --color-signal-alarm: var(--signal-alarm);
+  --color-hairline-subtle: var(--hairline-subtle);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-chip-ok: var(--chip-ok-bg);
+  --color-chip-active: var(--chip-active-bg);
+  --color-chip-caution: var(--chip-caution-bg);
+  --color-chip-alarm: var(--chip-alarm-bg);
+  --color-glass-smoked: var(--glass-smoked-bg);
+  --color-glass-recessed: var(--glass-recessed-bg);
+  --color-glass-dropdown: var(--glass-dropdown-bg);
+  --font-sans: var(--p-font-display);
+  --font-mono: var(--p-font-mono);
+  --radius-xs: var(--p-radius-xs);
+  --radius-sm: var(--p-radius-sm);
+  --radius-md: var(--p-radius-md);
+  --radius-card: var(--card-surface-radius);
+  --radius-panel: var(--p-radius-panel);
+  --radius-media: var(--card-media-radius);
+  --radius-composer: var(--composer-outer-radius);
+  --radius-hero: var(--p-radius-hero);
+  --radius-pill: var(--p-radius-pill);
+  --shadow-none: var(--shadow-none);
+  --shadow-inset-specular: var(--shadow-inset-specular);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-popover: var(--shadow-popover);
+  --shadow-stack: var(--shadow-stack);
+  --ease-out-expo: var(--p-ease-out-expo);
+  --ease-ui-out: var(--p-ease-ui-out);
+  --ease-ui-inout: var(--p-ease-ui-inout);
+  --ease-drawer: var(--p-ease-drawer);
+  --ease-in-expo: var(--p-ease-in-expo);
+  --ease-ambient: var(--p-ease-ambient);
+}
+
+@property --snake-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* Darkroom Surface Theming */
+html {
+  background: var(--bg-void);
+  color: var(--ink-primary);
+  font-family: var(--p-font-display);
+  font-synthesis: none;
+  scroll-padding-top: 4.75rem;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--signal-active) 28%, transparent);
+  color: var(--ink-primary);
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--signal-active);
+}
+
+:focus-visible {
+  outline: 2px solid var(--signal-active);
+  outline-offset: 2px;
+}
+
+/* Top-Layer <dialog closedby="any"> + Popover transitions */
+dialog.lumen-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--p-radius-panel);
+  background: var(--glass-smoked-bg);
+  color: var(--ink-primary);
+  -webkit-backdrop-filter: blur(var(--composer-blur)) saturate(var(--composer-sat));
+  backdrop-filter: blur(var(--composer-blur)) saturate(var(--composer-sat));
+  box-shadow: var(--shadow-inset-specular), var(--shadow-glass);
+  opacity: 0;
+  transform: scale(0.95) translateY(8px);
+  transition:
+    opacity var(--p-dur-overlay) var(--p-ease-out-expo),
+    transform var(--p-dur-overlay) var(--p-ease-out-expo),
+    display var(--p-dur-overlay) var(--p-ease-out-expo),
+    overlay var(--p-dur-overlay) var(--p-ease-out-expo);
+  transition-behavior: allow-discrete;
+}
+
+dialog.lumen-dialog[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+@starting-style {
+  dialog.lumen-dialog[open] {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+}
+
+dialog.lumen-dialog::backdrop {
+  background: rgb(var(--p-black-rgb) / 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Origin-Aware Dropdown / Menu Popover (Never scale(0)) */
+.lumen-popover {
+  background: var(--glass-dropdown-bg);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--p-radius-md);
+  -webkit-backdrop-filter: blur(var(--composer-blur)) saturate(var(--composer-sat));
+  backdrop-filter: blur(var(--composer-blur)) saturate(var(--composer-sat));
+  box-shadow: var(--shadow-inset-specular), var(--shadow-popover);
+  transform-origin: var(--popover-origin, top right);
+  opacity: 0;
+  transform: scale(0.95) translateY(-4px);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity var(--p-dur-press) var(--p-ease-ui-out),
+    transform var(--p-dur-press) var(--p-ease-ui-out),
+    visibility var(--p-dur-press) var(--p-ease-ui-out);
+}
+
+.lumen-popover[data-open="true"] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+}
+
+/* Slide-Over Right Drawer */
+.lumen-drawer {
+  background: var(--glass-dropdown-bg);
+  border-left: 1px solid var(--hairline-strong);
+  -webkit-backdrop-filter: blur(var(--composer-blur)) saturate(var(--composer-sat));
+  backdrop-filter: blur(var(--composer-blur)) saturate(var(--composer-sat));
+  box-shadow: var(--shadow-glass);
+  transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    transform var(--p-dur-drawer) var(--p-ease-drawer),
+    visibility var(--p-dur-drawer) var(--p-ease-drawer);
+}
+
+.lumen-drawer[data-open="true"] {
+  transform: translateX(0);
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.lumen-dialog,
+  .lumen-popover,
+  .lumen-drawer {
+    transition-duration: 100ms;
+    transform: none;
+  }
+}

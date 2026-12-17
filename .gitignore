@@ -22,3 +22,8 @@ build/
 *.flac
 *.db
 *.sqlite*
+node_modules/
+web/**/dist/
+.vite/
+playwright-report/
+test-results/
