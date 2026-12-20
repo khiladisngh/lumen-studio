@@ -5,11 +5,11 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./api/auth";
 import {
-  FarmPage,
   PublishPage,
 } from "./pages/ConsolePages";
 import { DailiesPage } from "./pages/DailiesPage";
 import { DesignSystemGallery } from "./pages/DesignSystemGallery";
+import { FarmPage } from "./pages/FarmPage";
 import { HomePage } from "./pages/HomePage";
 import { StudiosPage } from "./pages/StudiosPage";
 import { AppShell } from "./shell/AppShell";

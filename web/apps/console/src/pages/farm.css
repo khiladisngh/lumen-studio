@@ -1,0 +1,670 @@
+/* ==========================================================================
+   Lumen Studio v2 — Farm & Agents Live Panel (Slice U7)
+   lumen-node cluster cards, resource_gates circuit breakers, PG19 DAG trace
+   with snake-travel conic shimmer, Paid Spend human gate, and omp Billing
+   Boundary cost ledger.
+   Zero raw hex literals, zero hardcoded pixel radii, explicit transitions only.
+   ========================================================================== */
+
+.farm-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-6);
+  min-width: 0;
+  width: 100%;
+  padding-bottom: var(--p-space-8);
+}
+
+/* Header & Summary Strip */
+.farm-topbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--p-space-4);
+  flex-wrap: wrap;
+}
+
+.farm-topbar-title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  min-width: 0;
+}
+
+.farm-heading-row {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-3);
+  flex-wrap: wrap;
+}
+
+.farm-heading {
+  font-size: var(--p-text-headline);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: var(--ink-pure);
+}
+
+.farm-subtitle {
+  color: var(--ink-secondary);
+  font-size: var(--p-text-body);
+  max-width: 72ch;
+}
+
+.farm-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  flex-wrap: wrap;
+}
+
+.farm-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--p-space-4);
+}
+
+.farm-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  min-width: 0;
+}
+
+.farm-kpi-label {
+  font-family: var(--p-font-mono);
+  font-size: var(--p-text-label);
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.farm-kpi-value {
+  font-family: var(--p-font-mono);
+  font-size: var(--p-text-section);
+  font-weight: 600;
+  color: var(--ink-pure);
+  font-variant-numeric: tabular-nums;
+}
+
+.farm-kpi-sub {
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+/* Status / Receipt Banners */
+.farm-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-4);
+  flex-wrap: wrap;
+  padding: var(--p-space-3) var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+}
+
+.farm-banner[data-tone="caution"] {
+  background: var(--chip-caution-bg);
+  border-color: var(--hairline-strong);
+}
+
+.farm-banner[data-tone="ok"] {
+  background: var(--chip-ok-bg);
+  border-color: var(--hairline-strong);
+}
+
+.farm-banner[data-tone="alarm"] {
+  background: var(--chip-alarm-bg);
+  border-color: var(--hairline-strong);
+}
+
+.farm-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+  min-width: 0;
+}
+
+.farm-banner-text {
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+  overflow-wrap: anywhere;
+}
+
+/* Section Headers */
+.farm-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+  min-width: 0;
+}
+
+.farm-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  flex-wrap: wrap;
+}
+
+.farm-section-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+}
+
+.farm-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  font-size: var(--p-text-section);
+  font-weight: 600;
+  color: var(--ink-pure);
+  letter-spacing: -0.015em;
+}
+
+.farm-section-desc {
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+/* Section 1: lumen-node Cluster Cards */
+.farm-workers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p-space-4);
+}
+
+.farm-worker-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--p-space-4);
+  padding: var(--p-space-5);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  min-width: 0;
+}
+
+.farm-worker-card[data-worker-status="nimby_locked"] {
+  border-color: color-mix(in srgb, var(--signal-caution) 45%, var(--hairline-subtle));
+}
+
+.farm-worker-card[data-worker-status="offline"] {
+  border-color: color-mix(in srgb, var(--signal-alarm) 45%, var(--hairline-subtle));
+}
+
+.farm-worker-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--p-space-2);
+  flex-wrap: wrap;
+}
+
+.farm-worker-name {
+  font-size: var(--p-text-title);
+  font-weight: 600;
+  color: var(--ink-pure);
+}
+
+.farm-worker-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  flex-wrap: wrap;
+  font-size: var(--p-text-label);
+  color: var(--ink-muted);
+}
+
+.farm-cap-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-1);
+}
+
+.farm-meters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+}
+
+.farm-worker-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  padding-top: var(--p-space-3);
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+/* Section 2: resource_gates Circuit Breaker Panel */
+.farm-gates-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p-space-4);
+}
+
+.farm-gate-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  min-width: 0;
+}
+
+.farm-gate-card[data-paused="true"] {
+  background: var(--chip-alarm-bg);
+  border-color: var(--hairline-strong);
+}
+
+.farm-gate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-2);
+  flex-wrap: wrap;
+}
+
+.farm-gate-capability {
+  font-family: var(--p-font-mono);
+  font-size: var(--p-text-body);
+  font-weight: 600;
+  color: var(--ink-pure);
+  overflow-wrap: anywhere;
+}
+
+.farm-gate-meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+.farm-input {
+  width: 100%;
+  min-height: var(--control-h-sm);
+  padding: var(--p-space-2) var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--ink-primary);
+  font-family: var(--p-font-display);
+  font-size: var(--p-text-label);
+  outline: none;
+  transition: border-color var(--p-dur-press) var(--p-ease-ui-out);
+}
+
+.farm-input:focus {
+  border-color: var(--input-focus-border);
+}
+
+/* Section 3: PG19 Order -> Job -> Task DAG Trace & Paid Spend Gate */
+.farm-dag-shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+  padding: var(--p-space-5);
+  border-radius: var(--p-radius-panel);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  min-width: 0;
+}
+
+.farm-order-selector {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  flex-wrap: wrap;
+}
+
+.farm-order-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  min-height: var(--control-h-sm);
+  padding: var(--p-space-2) var(--p-space-4);
+  border-radius: var(--p-radius-pill);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  color: var(--ink-secondary);
+  font-size: var(--p-text-label);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--p-dur-press) var(--p-ease-ui-out),
+    border-color var(--p-dur-press) var(--p-ease-ui-out),
+    color var(--p-dur-press) var(--p-ease-ui-out);
+}
+
+.farm-order-pill:hover {
+  border-color: var(--hairline-strong);
+  color: var(--ink-primary);
+}
+
+.farm-order-pill[aria-pressed="true"] {
+  background: var(--surface-pill-active);
+  border-color: var(--signal-active);
+  color: var(--ink-pure);
+}
+
+/* Paid Spend Human Gate Card */
+.farm-spend-gate-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+  padding: var(--p-space-5);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--signal-caution);
+  background: var(--chip-caution-bg);
+}
+
+.farm-spend-gate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  flex-wrap: wrap;
+}
+
+.farm-spend-gate-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-3);
+  flex-wrap: wrap;
+}
+
+.farm-job-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  flex-wrap: wrap;
+  padding: var(--p-space-3) var(--p-space-4);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+.farm-rewind-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-3);
+  flex-wrap: wrap;
+}
+
+.farm-rewind-bar .farm-input {
+  flex: 1;
+  min-width: 200px;
+}
+
+/* Horizontal DAG Pipeline with snake-travel conic shimmer on running tasks */
+@keyframes farm-snake-travel {
+  from {
+    --snake-angle: 0deg;
+  }
+  to {
+    --snake-angle: 360deg;
+  }
+}
+
+.farm-dag-track {
+  display: flex;
+  align-items: stretch;
+  gap: var(--p-space-3);
+  overflow-x: auto;
+  padding: var(--p-space-2) 0;
+}
+
+.farm-dag-step-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--p-space-3);
+  flex: 0 0 auto;
+}
+
+.farm-dag-node {
+  width: 248px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  color: var(--ink-primary);
+  min-width: 0;
+}
+
+.farm-dag-node[data-task-status="running"] {
+  border: 2px solid transparent;
+  background-image:
+    linear-gradient(var(--surface-elevated), var(--surface-elevated)),
+    conic-gradient(
+      from var(--snake-angle),
+      transparent 0deg,
+      var(--signal-render) 70deg,
+      var(--signal-active) 130deg,
+      transparent 190deg,
+      transparent 360deg
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  animation: farm-snake-travel 2.4s linear infinite;
+}
+
+.farm-dag-node[data-task-status="succeeded"] {
+  border-color: color-mix(in srgb, var(--signal-ok) 45%, var(--hairline-subtle));
+}
+
+.farm-dag-node[data-task-status="failed"] {
+  border-color: color-mix(in srgb, var(--signal-alarm) 55%, var(--hairline-subtle));
+}
+
+.farm-dag-node-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-2);
+  flex-wrap: wrap;
+}
+
+.farm-dag-step-key {
+  font-family: var(--p-font-mono);
+  font-size: var(--p-text-body);
+  font-weight: 600;
+  color: var(--ink-pure);
+}
+
+.farm-dag-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-1);
+}
+
+.farm-dag-connector {
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+/* Section 4: omp modelRoles & Mode A / Mode B Billing Boundary */
+.farm-billing-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+}
+
+.farm-routes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p-space-4);
+}
+
+.farm-route-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  min-width: 0;
+}
+
+.farm-route-card[data-route-status="billing_boundary_blocked"] {
+  border-color: var(--signal-alarm);
+  background: var(--chip-alarm-bg);
+}
+
+.farm-route-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-2);
+  flex-wrap: wrap;
+}
+
+.farm-route-name {
+  font-family: var(--p-font-mono);
+  font-size: var(--p-text-body);
+  font-weight: 600;
+  color: var(--ink-pure);
+}
+
+/* Explicit Cross-Mode Spillover: BLOCKED Lock Divider */
+.farm-boundary-divider {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--p-space-3);
+  padding: var(--p-space-3) var(--p-space-4);
+  border-radius: var(--p-radius-pill);
+  border: 1px solid var(--signal-alarm);
+  background: var(--chip-alarm-bg);
+  color: var(--signal-alarm);
+  font-family: var(--p-font-mono);
+  font-size: var(--p-text-label);
+  font-weight: 600;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.farm-mode-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p-space-4);
+}
+
+.farm-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  min-width: 0;
+}
+
+.farm-mode-breakdown {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p-space-2);
+}
+
+.farm-mode-stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+  padding: var(--p-space-2) var(--p-space-3);
+  border-radius: var(--p-radius-sm);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+}
+
+.farm-ledger-panel {
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-panel);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+  min-width: 0;
+}
+
+.farm-ledger-panel th,
+.farm-ledger-panel td {
+  white-space: nowrap;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .farm-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .farm-workers-grid,
+  .farm-gates-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  /* Bottom clearance ensures controls scroll cleanly above the fixed All Green pill (125.4px) */
+  .farm-page {
+    padding-bottom: calc(var(--p-space-8) + var(--p-space-5));
+    gap: var(--p-space-5);
+  }
+
+  .farm-kpi-grid,
+  .farm-workers-grid,
+  .farm-gates-grid,
+  .farm-routes-grid,
+  .farm-mode-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .farm-dag-shell {
+    padding: var(--p-space-3);
+  }
+
+  .farm-dag-node {
+    width: 224px;
+  }
+
+  .farm-mode-breakdown {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .farm-dag-node[data-task-status="running"] {
+    animation: none;
+    border-color: var(--signal-render);
+    background-image: none;
+  }
+
+  .farm-order-pill,
+  .farm-input {
+    transition-duration: 0ms;
+  }
+}
