@@ -1,5 +1,20 @@
 # syntax=docker/dockerfile:1.10
 
+FROM node:24-slim AS web-builder
+
+WORKDIR /web
+
+RUN corepack enable && corepack prepare pnpm@12.4.1 --activate
+
+COPY web/package.json web/pnpm-workspace.yaml web/pnpm-lock.yaml ./
+COPY web/packages/design-system/package.json ./packages/design-system/
+COPY web/apps/console/package.json ./apps/console/
+RUN pnpm install --frozen-lockfile
+
+COPY web ./
+RUN pnpm --filter @lumen/console build
+
+
 FROM ghcr.io/astral-sh/uv:python3.15-trixie-slim AS builder
 
 ENV UV_COMPILE_BYTECODE=1 \
@@ -25,7 +40,7 @@ FROM python:3.15-slim AS runtime
 
 RUN groupadd --gid 10001 lumen \
     && useradd --uid 10001 --gid 10001 --create-home --home-dir /home/lumen --shell /usr/sbin/nologin lumen \
-    && mkdir -p /var/lib/lumen/cas /app \
+    && mkdir -p /var/lib/lumen/cas /app /app/web/dist \
     && chown -R 10001:10001 /var/lib/lumen /app
 
 WORKDIR /app
@@ -33,11 +48,13 @@ WORKDIR /app
 COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
 COPY --from=builder --chown=10001:10001 /app/migrations /app/migrations
 COPY --from=builder --chown=10001:10001 /app/alembic.ini /app/alembic.ini
+COPY --from=web-builder --chown=10001:10001 /web/apps/console/dist /app/web/dist
 
 ENV PATH="/app/.venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    LUMEN_BLOB_ROOT="/var/lib/lumen/cas"
+    LUMEN_BLOB_ROOT="/var/lib/lumen/cas" \
+    LUMEN_WEB_DIST_DIR="/app/web/dist"
 
 USER 10001
 

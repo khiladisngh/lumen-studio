@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictBool
 
-from lumen_studio.domain.types import FaultDomain, LeaseConflictError, WorkerStatus
+from lumen_studio.domain.types import (
+    ActorKind,
+    FaultDomain,
+    GateRejectedError,
+    LeaseConflictError,
+    WorkerStatus,
+    require_strict_bool,
+)
 from lumen_studio.surfaces.api.deps import ActorDep, BusDep
 
 router = APIRouter(prefix="/api/farm", tags=["farm"])
@@ -40,12 +48,81 @@ class CompleteTaskRequest(BaseModel):
     fault_domain: FaultDomain | None = None
 
 
+class SetResourceGateRequest(BaseModel):
+    capability: str = Field(default="global:pipeline", min_length=1)
+    paused: StrictBool
+    paused_until: datetime | None = None
+    reason: str = ""
+
+
+class WorkerOverrideRequest(BaseModel):
+    lazy_target_status: WorkerStatus
+
+
 @router.get("/status")
 async def farm_status(
     _actor: ActorDep,
     bus: BusDep,
 ) -> dict[str, object]:
     return await bus.get_farm_status()
+
+
+@router.post("/gates")
+async def set_resource_gate(
+    body: SetResourceGateRequest,
+    actor: ActorDep,
+    bus: BusDep,
+) -> dict[str, object]:
+    if actor.actor_kind != ActorKind.HUMAN:
+        raise HTTPException(
+            status_code=403,
+            detail="Only a verified human actor may update farm resource gates",
+        )
+    paused_flag = require_strict_bool(body.paused, field="paused")
+    await bus.set_resource_gate(
+        actor,
+        capability=body.capability,
+        paused=paused_flag,
+        paused_until=body.paused_until,
+        reason=body.reason,
+    )
+    return {
+        "capability": body.capability,
+        "paused": paused_flag,
+        "paused_until": body.paused_until.isoformat() if body.paused_until else None,
+        "reason": body.reason,
+        "updated_by": actor.actor_id,
+    }
+
+
+@router.post("/workers/{worker_id}/override")
+async def override_worker(
+    worker_id: UUID,
+    body: WorkerOverrideRequest,
+    actor: ActorDep,
+    bus: BusDep,
+) -> dict[str, object]:
+    if actor.actor_kind != ActorKind.HUMAN:
+        raise HTTPException(
+            status_code=403,
+            detail="Only a verified human actor may override worker status",
+        )
+    try:
+        row = await bus.set_worker_override(
+            actor,
+            worker_id=worker_id,
+            lazy_target_status=body.lazy_target_status,
+        )
+    except GateRejectedError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {
+        "id": str(row.id),
+        "name": row.name,
+        "status": row.status,
+        "lazy_target_status": row.lazy_target_status,
+    }
 
 
 @router.post("/workers/register", status_code=status.HTTP_201_CREATED)

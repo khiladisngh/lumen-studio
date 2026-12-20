@@ -14,8 +14,10 @@
     "@fontsource-variable/albert-sans": "^5.2.5",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@lumen/design-system": "workspace:*",
+    "@tanstack/react-query": "^5.108.9",
     "react": "^19.1.6",
-    "react-dom": "^19.1.5"
+    "react-dom": "^19.1.5",
+    "react-router-dom": "^7.18.8"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

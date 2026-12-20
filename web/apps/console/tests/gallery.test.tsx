@@ -10,12 +10,13 @@ afterEach(() => {
   delete document.documentElement.dataset.material;
   document.documentElement.removeAttribute("style");
   window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 describe("@lumen/console /design-system workbench gallery", () => {
-  it("redirects / to /design-system and switches solid/frosted/liquid and all 5 presets with zero console errors", () => {
+  it("renders /design-system and switches solid/frosted/liquid and all 5 presets with zero console errors", () => {
     const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-    window.history.replaceState(null, "", "/");
+    window.history.replaceState(null, "", "/design-system");
 
     render(<App />);
 
@@ -55,6 +56,7 @@ describe("@lumen/console /design-system workbench gallery", () => {
 
   it("exercises Hold-to-Confirm, Dialog, Drawer, Tabs, Undo Toast, and VocalIncidentBanner", () => {
     vi.useFakeTimers();
+    window.history.replaceState(null, "", "/design-system");
     render(<App />);
 
     // Hold-to-Confirm 2.0s hold

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, HTTPException, Query, status
 from pydantic import BaseModel
 
 from lumen_studio.domain.commands import (
@@ -41,12 +42,27 @@ def _serialize_order(row: OrderRow) -> dict[str, object]:
         "client_id": row.client_id,
         "external_ref": row.external_ref,
         "priority": row.priority,
+        "deadline_at": row.deadline_at.isoformat() if row.deadline_at else None,
         "status": row.status,
         "active_deliverable_id": (
             str(row.active_deliverable_id) if row.active_deliverable_id else None
         ),
         "spend_approved_by_actor": row.spend_approved_by_actor,
+        "budget_cap_json": dict(row.budget_cap_json),
+        "created_at": row.created_at.isoformat(),
     }
+
+
+@router.get("")
+async def list_orders(
+    _actor: ActorDep,
+    bus: BusDep,
+    order_status: Annotated[str | None, Query(alias="status")] = None,
+    client_id: Annotated[str | None, Query()] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> list[dict[str, object]]:
+    rows = await bus.list_orders(status=order_status, client_id=client_id, limit=limit)
+    return [_serialize_order(row) for row in rows]
 
 
 @router.post("", status_code=status.HTTP_201_CREATED)
@@ -72,6 +88,18 @@ async def get_order(
     if row is None:
         raise HTTPException(status_code=404, detail=f"Order {order_id} not found")
     return _serialize_order(row)
+
+
+@router.get("/{order_id}/trace")
+async def get_order_trace(
+    order_id: UUID,
+    _actor: ActorDep,
+    bus: BusDep,
+) -> dict[str, object]:
+    try:
+        return await bus.get_order_trace(order_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @router.get("/{order_id}/costs")

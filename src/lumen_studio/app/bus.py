@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 from uuid import UUID, uuid4
 
@@ -28,6 +29,7 @@ from lumen_studio.domain.studio import (
 from lumen_studio.domain.types import (
     ActorKind,
     BillingBoundaryError,
+    BillingMode,
     GateRejectedError,
     HumanGateScope,
     JobKind,
@@ -36,8 +38,10 @@ from lumen_studio.domain.types import (
     OrderPriority,
     OrderStatus,
     RecipeValidationError,
+    ReservationState,
     StudioRole,
     VerdictOutcome,
+    WorkerStatus,
     require_strict_bool,
 )
 from lumen_studio.infra.agents import (
@@ -47,6 +51,7 @@ from lumen_studio.infra.agents import (
     RoutePausedError,
 )
 from lumen_studio.infra.db.models import (
+    CostLedgerRow,
     EventRow,
     JobRow,
     OrderDeliverableRow,
@@ -85,6 +90,325 @@ class CommandBus:
     async def get_order(self, order_id: UUID) -> OrderRow | None:
         async with UnitOfWork(self._sessionmaker) as uow:
             return await uow.orders.get(order_id)
+
+    async def list_orders(
+        self,
+        *,
+        status: str | None = None,
+        client_id: str | None = None,
+        limit: int = 50,
+    ) -> list[OrderRow]:
+        async with self._sessionmaker() as session:
+            stmt = select(OrderRow)
+            if status is not None:
+                stmt = stmt.where(OrderRow.status == status)
+            if client_id is not None:
+                stmt = stmt.where(OrderRow.client_id == client_id)
+            stmt = stmt.order_by(OrderRow.created_at.desc(), OrderRow.id.desc()).limit(limit)
+            return list((await session.execute(stmt)).scalars().all())
+
+    async def get_order_trace(self, order_id: UUID) -> dict[str, object]:
+        async with self._sessionmaker() as session:
+            order = await session.get(OrderRow, order_id)
+            if order is None:
+                raise LookupError(f"Unknown order {order_id}")
+
+            jobs = list(
+                (
+                    await session.execute(
+                        select(JobRow)
+                        .where(JobRow.order_id == order_id)
+                        .order_by(JobRow.created_at.asc(), JobRow.id.asc())
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            tasks = list(
+                (
+                    await session.execute(
+                        select(TaskRow)
+                        .join(JobRow, TaskRow.job_id == JobRow.id)
+                        .where(JobRow.order_id == order_id)
+                        .order_by(TaskRow.created_at.asc(), TaskRow.id.asc())
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            deliverables = list(
+                (
+                    await session.execute(
+                        select(OrderDeliverableRow)
+                        .where(OrderDeliverableRow.order_id == order_id)
+                        .order_by(OrderDeliverableRow.version_num.asc())
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            qa_verdicts = list(
+                (
+                    await session.execute(
+                        select(QaVerdictRow)
+                        .where(QaVerdictRow.order_id == order_id)
+                        .order_by(QaVerdictRow.created_at.asc(), QaVerdictRow.id.asc())
+                    )
+                )
+                .scalars()
+                .all()
+            )
+            return {
+                "order": {
+                    "id": str(order.id),
+                    "idempotency_key": order.idempotency_key,
+                    "client_id": order.client_id,
+                    "external_ref": order.external_ref,
+                    "priority": order.priority,
+                    "deadline_at": order.deadline_at.isoformat() if order.deadline_at else None,
+                    "status": order.status,
+                    "active_deliverable_id": (
+                        str(order.active_deliverable_id) if order.active_deliverable_id else None
+                    ),
+                    "spend_approved_by_actor": order.spend_approved_by_actor,
+                    "spend_approved_by_human_at": (
+                        order.spend_approved_by_human_at.isoformat()
+                        if order.spend_approved_by_human_at
+                        else None
+                    ),
+                    "budget_cap_json": dict(order.budget_cap_json),
+                    "recipe_snapshot_json": dict(order.recipe_snapshot_json),
+                    "context_snapshot_json": dict(order.context_snapshot_json),
+                    "webhook_url": order.webhook_url,
+                    "created_at": order.created_at.isoformat(),
+                },
+                "jobs": [
+                    {
+                        "id": str(j.id),
+                        "order_id": str(j.order_id),
+                        "job_kind": j.job_kind,
+                        "priority": j.priority,
+                        "status": j.status,
+                        "deadline_at": j.deadline_at.isoformat() if j.deadline_at else None,
+                        "correlation_id": j.correlation_id,
+                        "created_at": j.created_at.isoformat(),
+                    }
+                    for j in jobs
+                ],
+                "tasks": [
+                    {
+                        "id": str(t.id),
+                        "job_id": str(t.job_id),
+                        "step_key": t.step_key,
+                        "stage_key": t.stage_key,
+                        "studio_rev_id": str(t.studio_rev_id) if t.studio_rev_id else None,
+                        "task_type": t.task_type,
+                        "status": t.status,
+                        "priority": t.priority,
+                        "required_capabilities": list(t.required_capabilities),
+                        "slot_cost": dict(t.slot_cost),
+                        "available_at": t.available_at.isoformat(),
+                        "lease_owner": str(t.lease_owner) if t.lease_owner else None,
+                        "lease_epoch": t.lease_epoch,
+                        "lease_expires_at": (
+                            t.lease_expires_at.isoformat() if t.lease_expires_at else None
+                        ),
+                        "preempt_requested_at": (
+                            t.preempt_requested_at.isoformat() if t.preempt_requested_at else None
+                        ),
+                        "attempt": t.attempt,
+                        "max_attempts": t.max_attempts,
+                        "fault_domain": t.fault_domain,
+                        "input_refs": dict(t.input_refs),
+                        "output_refs": dict(t.output_refs),
+                        "operations_log": list(t.operations_log),
+                        "idempotency_key": t.idempotency_key,
+                        "created_at": t.created_at.isoformat(),
+                    }
+                    for t in tasks
+                ],
+                "deliverables": [
+                    {
+                        "id": str(d.id),
+                        "order_id": str(d.order_id),
+                        "version_num": d.version_num,
+                        "title": d.title,
+                        "caption": d.caption,
+                        "assets": list(d.assets_json),
+                        "content_digest_sha256": d.content_digest_sha256,
+                        "qa_verdict_id": str(d.qa_verdict_id) if d.qa_verdict_id else None,
+                        "cost_receipt": dict(d.cost_receipt_json),
+                        "created_at": d.created_at.isoformat(),
+                    }
+                    for d in deliverables
+                ],
+                "qa_verdicts": [
+                    {
+                        "id": str(v.id),
+                        "order_id": str(v.order_id),
+                        "deliverable_id": str(v.deliverable_id) if v.deliverable_id else None,
+                        "package_digest_sha256": v.package_digest_sha256,
+                        "layer": v.layer,
+                        "scope": v.scope,
+                        "verdict": v.verdict,
+                        "defects": list(v.defects_json),
+                        "model_preset": v.model_preset,
+                        "cost_usd": str(v.cost_usd),
+                        "proxy_total_bytes": v.proxy_total_bytes,
+                        "created_at": v.created_at.isoformat(),
+                    }
+                    for v in qa_verdicts
+                ],
+            }
+
+    async def get_costs_summary(self, *, limit: int = 100) -> dict[str, object]:
+        zero = Decimal("0.000000")
+        async with self._sessionmaker() as session:
+            agg_rows = (
+                await session.execute(
+                    select(
+                        CostLedgerRow.billing_mode,
+                        CostLedgerRow.reservation_state,
+                        func.coalesce(func.sum(CostLedgerRow.cost_usd), Decimal("0")),
+                        func.coalesce(func.sum(CostLedgerRow.credit_delta), 0),
+                        func.count(CostLedgerRow.id),
+                    ).group_by(CostLedgerRow.billing_mode, CostLedgerRow.reservation_state)
+                )
+            ).all()
+
+            mode_buckets: dict[str, dict[str, Decimal | int]] = {
+                mode.value: {
+                    "settled_usd": zero,
+                    "reserved_usd": zero,
+                    "voided_usd": zero,
+                    "credit_delta": 0,
+                    "entry_count": 0,
+                }
+                for mode in BillingMode
+            }
+            state_buckets: dict[str, dict[str, Decimal | int]] = {
+                state.value: {
+                    "total_usd": zero,
+                    "credit_delta": 0,
+                    "entry_count": 0,
+                }
+                for state in ReservationState
+            }
+
+            total_active_usd = zero
+            total_active_credits = 0
+            for raw_mode, raw_state, raw_usd, raw_credits, raw_count in agg_rows:
+                mode_key = str(raw_mode)
+                state_key = str(raw_state)
+                usd_val = Decimal(raw_usd).quantize(zero)
+                credits_val = int(raw_credits)
+                count_val = int(raw_count)
+
+                mode_entry = mode_buckets.setdefault(
+                    mode_key,
+                    {
+                        "settled_usd": zero,
+                        "reserved_usd": zero,
+                        "voided_usd": zero,
+                        "credit_delta": 0,
+                        "entry_count": 0,
+                    },
+                )
+                state_entry = state_buckets.setdefault(
+                    state_key,
+                    {"total_usd": zero, "credit_delta": 0, "entry_count": 0},
+                )
+
+                state_entry["total_usd"] = (Decimal(state_entry["total_usd"]) + usd_val).quantize(
+                    zero
+                )
+                state_entry["credit_delta"] = int(state_entry["credit_delta"]) + credits_val
+                state_entry["entry_count"] = int(state_entry["entry_count"]) + count_val
+
+                if state_key == ReservationState.SETTLED.value:
+                    mode_entry["settled_usd"] = (
+                        Decimal(mode_entry["settled_usd"]) + usd_val
+                    ).quantize(zero)
+                elif state_key == ReservationState.RESERVED.value:
+                    mode_entry["reserved_usd"] = (
+                        Decimal(mode_entry["reserved_usd"]) + usd_val
+                    ).quantize(zero)
+                elif state_key == ReservationState.VOIDED.value:
+                    mode_entry["voided_usd"] = (
+                        Decimal(mode_entry["voided_usd"]) + usd_val
+                    ).quantize(zero)
+
+                mode_entry["entry_count"] = int(mode_entry["entry_count"]) + count_val
+                if state_key in (ReservationState.SETTLED.value, ReservationState.RESERVED.value):
+                    mode_entry["credit_delta"] = int(mode_entry["credit_delta"]) + credits_val
+                    total_active_usd = (total_active_usd + usd_val).quantize(zero)
+                    total_active_credits += credits_val
+
+            recent_rows = list(
+                (
+                    await session.execute(
+                        select(CostLedgerRow)
+                        .order_by(CostLedgerRow.created_at.desc(), CostLedgerRow.id.desc())
+                        .limit(limit)
+                    )
+                )
+                .scalars()
+                .all()
+            )
+
+            by_billing_mode: dict[str, dict[str, object]] = {}
+            for mode_key, bucket in mode_buckets.items():
+                settled = Decimal(bucket["settled_usd"]).quantize(zero)
+                reserved = Decimal(bucket["reserved_usd"]).quantize(zero)
+                voided = Decimal(bucket["voided_usd"]).quantize(zero)
+                by_billing_mode[mode_key] = {
+                    "total_usd": str((settled + reserved).quantize(zero)),
+                    "settled_usd": str(settled),
+                    "reserved_usd": str(reserved),
+                    "voided_usd": str(voided),
+                    "credit_delta": int(bucket["credit_delta"]),
+                    "entry_count": int(bucket["entry_count"]),
+                }
+
+            by_reservation_state: dict[str, dict[str, object]] = {
+                state_key: {
+                    "total_usd": str(Decimal(bucket["total_usd"]).quantize(zero)),
+                    "credit_delta": int(bucket["credit_delta"]),
+                    "entry_count": int(bucket["entry_count"]),
+                }
+                for state_key, bucket in state_buckets.items()
+            }
+
+            return {
+                "total_usd": str(total_active_usd),
+                "total_credit_delta": total_active_credits,
+                "by_billing_mode": by_billing_mode,
+                "by_reservation_state": by_reservation_state,
+                "entries": [
+                    {
+                        "id": str(row.id),
+                        "correlation_id": row.correlation_id,
+                        "client_id": row.client_id,
+                        "order_id": str(row.order_id),
+                        "studio_id": str(row.studio_id) if row.studio_id else None,
+                        "task_id": str(row.task_id) if row.task_id else None,
+                        "role_name": row.role_name,
+                        "billing_mode": row.billing_mode,
+                        "provider": row.provider,
+                        "model_preset": row.model_preset,
+                        "resolved_model_is_fallback": row.resolved_model_is_fallback,
+                        "input_tokens": row.input_tokens,
+                        "output_tokens": row.output_tokens,
+                        "reasoning_tokens": row.reasoning_tokens,
+                        "cost_usd": str(row.cost_usd),
+                        "credit_delta": row.credit_delta,
+                        "reservation_state": row.reservation_state,
+                        "idempotency_key": row.idempotency_key,
+                        "created_at": row.created_at.isoformat(),
+                    }
+                    for row in recent_rows
+                ],
+            }
 
     async def get_order_costs(self, order_id: UUID) -> dict[str, object]:
         async with UnitOfWork(self._sessionmaker) as uow:
@@ -636,6 +960,53 @@ class CommandBus:
         )
         return await funnel.evaluate(req, l2_model_override=l2_model_override)
 
+    async def set_worker_override(
+        self,
+        actor: VerifiedActor,
+        *,
+        worker_id: UUID,
+        lazy_target_status: WorkerStatus,
+        correlation_id: str | None = None,
+    ) -> WorkerRow:
+        if actor.actor_kind != ActorKind.HUMAN:
+            raise GateRejectedError("Only a verified human actor may override worker status")
+        corr = correlation_id or str(uuid4())
+        async with UnitOfWork(self._sessionmaker) as uow:
+            worker = await uow.session.get(WorkerRow, worker_id, with_for_update=True)
+            if worker is None:
+                raise LookupError(f"Unknown worker {worker_id}")
+            previous_status = worker.status
+            previous_target = worker.lazy_target_status
+            worker.lazy_target_status = lazy_target_status.value
+            woken_tasks = 0
+            if (
+                previous_status == WorkerStatus.NIMBY_LOCKED.value
+                and lazy_target_status == WorkerStatus.AWAKE
+            ):
+                worker.status = WorkerStatus.AWAKE.value
+                woken_tasks = await self.farm.wake_matching_waiting_tasks_in_session(
+                    uow.session, set(worker.capabilities)
+                )
+            await uow.events.append(
+                correlation_id=corr,
+                actor_kind=actor.actor_kind,
+                actor_id=actor.actor_id,
+                event_type="farm.worker_override",
+                entity_type="worker",
+                entity_id=worker.id,
+                payload_json={
+                    "worker_name": worker.name,
+                    "previous_status": previous_status,
+                    "status": worker.status,
+                    "previous_target_status": previous_target,
+                    "lazy_target_status": worker.lazy_target_status,
+                    "woken_tasks": woken_tasks,
+                },
+            )
+            await self._notify_outbox(uow.session, "farm.worker_override", worker.id)
+            await uow.commit()
+            return worker
+
     async def set_resource_gate(
         self,
         actor: VerifiedActor,
@@ -657,15 +1028,17 @@ class CommandBus:
                 reason=reason,
                 actor=actor.actor_id,
             )
+            event_id = uuid4()
             await uow.events.append(
                 correlation_id=corr,
                 actor_kind=ActorKind(actor.actor_kind),
                 actor_id=actor.actor_id,
                 event_type="resource_gate.updated",
                 entity_type="order",
-                entity_id=uuid4(),
+                entity_id=event_id,
                 payload_json={"capability": capability, "paused": is_paused, "reason": reason},
             )
+            await self._notify_outbox(uow.session, "resource_gate.updated", event_id)
             await uow.commit()
 
     async def _expand_order_to_job(

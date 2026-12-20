@@ -25,6 +25,21 @@ class Settings(BaseSettings):
     openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
     google_api_key: SecretStr | None = None
+    social_upstream_url: str | None = None
+    social_upstream_token: SecretStr | None = None
+    web_dist_dir: Path | None = None
+
+    @field_validator("social_upstream_url")
+    @classmethod
+    def _validate_social_upstream_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        if not (cleaned.startswith("http://") or cleaned.startswith("https://")):
+            raise ValueError("LUMEN_SOCIAL_UPSTREAM_URL must start with http:// or https://")
+        return cleaned.rstrip("/")
 
     @field_validator("database_url")
     @classmethod

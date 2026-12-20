@@ -690,6 +690,11 @@ class PgFarmOrchestrator:
         ).scalars()
         return set(rows.all())
 
+    async def wake_matching_waiting_tasks_in_session(
+        self, session: AsyncSession, worker_caps: set[str]
+    ) -> int:
+        return await self._wake_matching_waiting_tasks(session, worker_caps)
+
     async def _wake_matching_waiting_tasks(
         self, session: AsyncSession, worker_caps: set[str]
     ) -> int:

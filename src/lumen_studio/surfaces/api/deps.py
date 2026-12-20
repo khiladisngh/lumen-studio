@@ -8,6 +8,7 @@ from lumen_studio.app.bus import CommandBus
 from lumen_studio.domain.commands import VerifiedActor
 from lumen_studio.domain.types import GateRejectedError
 from lumen_studio.infra.auth.tokens import TokenService
+from lumen_studio.infra.config import Settings
 from lumen_studio.infra.storage.cas import LocalCasBlobStore
 
 
@@ -21,6 +22,10 @@ def get_cas(request: Request) -> LocalCasBlobStore:
 
 def get_tokens(request: Request) -> TokenService:
     return request.app.state.tokens  # type: ignore[no-any-return]
+
+
+def get_settings(request: Request) -> Settings:
+    return request.app.state.settings  # type: ignore[no-any-return]
 
 
 def get_current_actor(
@@ -43,3 +48,4 @@ def get_current_actor(
 ActorDep = Annotated[VerifiedActor, Depends(get_current_actor)]
 BusDep = Annotated[CommandBus, Depends(get_bus)]
 CasDep = Annotated[LocalCasBlobStore, Depends(get_cas)]
+SettingsDep = Annotated[Settings, Depends(get_settings)]
