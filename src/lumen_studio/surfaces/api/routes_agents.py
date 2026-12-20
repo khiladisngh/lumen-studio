@@ -17,7 +17,7 @@ async def get_agent_routes(
 ) -> list[dict[str, object]]:
     try:
         return await bus.get_agent_routes(role_name=role_name)
-    except KeyError as exc:
+    except LookupError as exc:
         raise HTTPException(status_code=404, detail=f"Unknown role {role_name!r}") from exc
 
 

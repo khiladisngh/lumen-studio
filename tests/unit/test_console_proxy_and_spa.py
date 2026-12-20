@@ -10,6 +10,7 @@ from httpx import ASGITransport, AsyncClient
 from pydantic import SecretStr
 
 from lumen_studio.domain.types import HumanGateScope
+from lumen_studio.infra.agents.router import AgentRouter
 from lumen_studio.infra.auth.tokens import TokenService
 from lumen_studio.infra.config import Settings
 from lumen_studio.surfaces.api.main import create_app
@@ -199,3 +200,28 @@ async def test_auth_me_social_proxy_and_spa_fallback_without_db(tmp_path: Path) 
         assert (await c.get("/missing.css")).status_code == 404
         assert (await c.get("/api/missing")).status_code == 404
         assert (await c.get("/api/v1/unknown")).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_agent_routes_unknown_role_returns_404() -> None:
+    class _RouterBus:
+        async def get_agent_routes(
+            self, *, role_name: str | None = None
+        ) -> list[dict[str, object]]:
+            router = AgentRouter()
+            policies = [router.get_policy(role_name)] if role_name else router.list_policies()
+            return [{"role_name": p.role_name, "status": "ready"} for p in policies]
+
+    app = create_app(_dummy_settings())
+    app.state.bus = _RouterBus()
+    tokens = TokenService("unit-test-jwt-secret-min-32-chars-ok!!!!")
+    human_tok = tokens.issue_human_token("gishant", scopes=["orders:read"])
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+        res = await c.get(
+            "/api/v1/agents/routes",
+            params={"role_name": "nonexistent_role"},
+            headers={"Authorization": f"Bearer {human_tok}"},
+        )
+        assert res.status_code == 404
+        assert "nonexistent_role" in res.json()["detail"]
