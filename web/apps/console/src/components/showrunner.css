@@ -1,0 +1,227 @@
+/* ==========================================================================
+   Lumen Studio v2 — Global Showrunner /mcp Drawer
+   Scoped JWT Manifest, Red-Locked Server-Side Human Gate Wall,
+   and Guided Non-Gated /mcp JSON-RPC Tool Runner.
+   Zero raw hex literals, zero pixel radii, explicit transitions only.
+   ========================================================================== */
+
+.showrunner-drawer {
+  width: min(560px, 100vw);
+}
+
+.showrunner-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-5);
+  padding-top: var(--p-space-2);
+}
+
+.showrunner-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+  padding: var(--p-space-4);
+  border-radius: var(--card-surface-radius);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+}
+
+.showrunner-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  flex-wrap: wrap;
+}
+
+.showrunner-section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  font-size: var(--p-text-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+/* Quick Jump Strip */
+.showrunner-jump-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-2);
+}
+
+/* Scoped JWT Manifest */
+.showrunner-manifest-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p-space-3);
+}
+
+.showrunner-manifest-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+  padding: var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  min-width: 0;
+}
+
+.showrunner-scope-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-2);
+}
+
+/* Visually Red-Locked Server-Side Human Gate Wall */
+.showrunner-gate-wall {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+  padding: var(--p-space-4);
+  border-radius: var(--card-surface-radius);
+  border: 1px solid color-mix(in srgb, var(--signal-alarm) 55%, var(--hairline-strong));
+  background: color-mix(in srgb, var(--chip-alarm-bg) 82%, var(--surface-panel));
+}
+
+.showrunner-gate-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.showrunner-gate-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  padding: var(--p-space-2) var(--p-space-3);
+  border-radius: var(--p-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--signal-alarm) 32%, var(--hairline-subtle));
+  background: color-mix(in srgb, var(--bg-void) 55%, transparent);
+  flex-wrap: wrap;
+}
+
+.showrunner-gate-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  color: var(--signal-alarm);
+  font-size: var(--p-text-label);
+  font-weight: 600;
+}
+
+.showrunner-gate-note {
+  color: var(--ink-secondary);
+  font-size: var(--p-text-label);
+}
+
+/* Guided MCP Tool Runner */
+.showrunner-tool-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-2);
+}
+
+.showrunner-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+}
+
+.showrunner-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+}
+
+.showrunner-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-2);
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+.showrunner-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--ink-primary);
+  font-family: var(--p-font-mono);
+  font-size: var(--p-text-label);
+  line-height: 1.5;
+  resize: vertical;
+  outline: none;
+  transition: border-color var(--p-dur-press) var(--p-ease-ui-out);
+}
+
+.showrunner-textarea:focus {
+  border-color: var(--input-focus-border);
+}
+
+.showrunner-error {
+  padding: var(--p-space-3);
+  border-radius: var(--p-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--signal-alarm) 50%, var(--hairline-strong));
+  background: var(--chip-alarm-bg);
+  color: var(--signal-alarm);
+  font-size: var(--p-text-label);
+}
+
+.showrunner-receipt-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  padding: var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-strong);
+  background: var(--bg-void);
+}
+
+.showrunner-receipt-pre {
+  margin: 0;
+  padding: var(--p-space-3);
+  border-radius: var(--p-radius-sm);
+  background: var(--surface-panel);
+  border: 1px solid var(--hairline-subtle);
+  color: var(--ink-primary);
+  font-size: var(--p-text-label);
+  line-height: 1.5;
+  max-height: 240px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.showrunner-catalog-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+}
+
+.showrunner-catalog-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  padding: var(--p-space-2) var(--p-space-3);
+  border-radius: var(--p-radius-sm);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 560px) {
+  .showrunner-manifest-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

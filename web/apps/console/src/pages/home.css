@@ -1,0 +1,292 @@
+/* ==========================================================================
+   Lumen Studio v2 — Home Command Canvas (Slice U4)
+   Mood-Aware Greeting, Centered FocalPill Command Bar, 3 Hero Forecast Cards
+   with 4-Layer Bottom Gradient Legibility Ramp (--p-radius-hero), and
+   Pill-Tabbed Studios / Channels / Quick Actions Showcase.
+   Zero raw hex literals, zero hardcoded pixel radii, explicit transitions only.
+   ========================================================================== */
+
+.home-canvas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-7);
+  min-width: 0;
+}
+
+/* Centered Mood Greeting + FocalPill Command Anchor */
+.home-command-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--p-space-4);
+  padding: var(--p-space-4) 0 var(--p-space-2);
+}
+
+.home-greeting-title {
+  font-size: var(--p-text-display);
+  font-weight: 600;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink-pure);
+  max-width: 24ch;
+}
+
+.home-greeting-subtitle {
+  color: var(--ink-secondary);
+  font-size: var(--p-text-body);
+  max-width: 58ch;
+}
+
+.home-focal-trigger {
+  display: block;
+  width: min(640px, 100%);
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--p-radius-composer);
+  transition: transform var(--p-dur-press) var(--p-ease-ui-out);
+}
+
+.home-focal-trigger:active {
+  transform: scale(var(--button-active-scale));
+}
+
+.home-focal-pill {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--p-space-3) var(--p-space-5);
+}
+
+.home-focal-keycaps {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-1);
+  flex-shrink: 0;
+}
+
+.home-focal-keycap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  min-height: 24px;
+  padding: 0 var(--p-space-2);
+  border-radius: var(--p-radius-xs);
+  border: 1px solid rgb(var(--p-black-rgb) / 0.16);
+  background: rgb(var(--p-black-rgb) / 0.08);
+  color: var(--focal-pill-fg);
+  font-family: var(--p-font-mono);
+  font-size: var(--p-text-label);
+  font-weight: 600;
+}
+
+.home-quick-chips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--p-space-2);
+  max-width: 720px;
+}
+
+.home-quick-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  min-height: var(--control-h-sm);
+  padding: var(--p-space-1) var(--p-space-4);
+  border-radius: var(--p-radius-pill);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  color: var(--ink-secondary);
+  font-family: var(--p-font-display);
+  font-size: var(--p-text-label);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--p-dur-press) var(--p-ease-ui-out),
+    border-color var(--p-dur-press) var(--p-ease-ui-out),
+    color var(--p-dur-press) var(--p-ease-ui-out),
+    transform var(--p-dur-press) var(--p-ease-ui-out);
+}
+
+.home-quick-chip:hover {
+  background: var(--surface-high);
+  border-color: var(--hairline-strong);
+  color: var(--ink-primary);
+}
+
+.home-quick-chip:active {
+  transform: scale(var(--button-active-scale));
+}
+
+/* 3 Hero Forecast Cards (--p-radius-hero + 4-Layer Bottom Gradient Legibility Ramp) */
+.home-hero-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p-space-5);
+}
+
+.home-hero-card {
+  position: relative;
+  min-height: 280px;
+  border-radius: var(--p-radius-hero);
+  border: 1px solid var(--hairline-strong);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--p-space-5);
+  background: var(--surface-panel);
+  box-shadow: var(--shadow-inset-specular);
+  transition:
+    border-color var(--p-dur-state) var(--p-ease-out-expo),
+    transform var(--p-dur-press) var(--p-ease-ui-out);
+}
+
+.home-hero-card:hover {
+  border-color: color-mix(in srgb, var(--signal-active) 48%, var(--hairline-strong));
+}
+
+.home-hero-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.home-hero-card[data-hero="dailies"] .home-hero-backdrop {
+  background:
+    radial-gradient(circle at 20% 22%, color-mix(in srgb, var(--signal-caution) 36%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 86% 18%, color-mix(in srgb, var(--signal-active) 34%, transparent) 0%, transparent 54%),
+    linear-gradient(155deg, var(--surface-high) 0%, var(--bg-void) 100%);
+}
+
+.home-hero-card[data-hero="farm"] .home-hero-backdrop {
+  background:
+    radial-gradient(circle at 18% 20%, color-mix(in srgb, var(--signal-render) 40%, transparent) 0%, transparent 52%),
+    radial-gradient(circle at 82% 28%, color-mix(in srgb, var(--signal-ok) 32%, transparent) 0%, transparent 54%),
+    linear-gradient(155deg, var(--surface-high) 0%, var(--bg-void) 100%);
+}
+
+.home-hero-card[data-hero="orders"] .home-hero-backdrop {
+  background:
+    radial-gradient(circle at 24% 18%, color-mix(in srgb, var(--signal-active-solid) 44%, transparent) 0%, transparent 54%),
+    radial-gradient(circle at 82% 24%, color-mix(in srgb, var(--signal-render) 28%, transparent) 0%, transparent 52%),
+    linear-gradient(155deg, var(--surface-high) 0%, var(--bg-void) 100%);
+}
+
+/* 4-Layer Bottom Gradient Legibility Ramp guaranteeing WCAG AA/AAA over cinema optics */
+.home-hero-ramp {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(to bottom, transparent 0%, rgb(var(--p-black-rgb) / 0.14) 38%, transparent 52%),
+    linear-gradient(to bottom, transparent 28%, rgb(var(--p-black-rgb) / 0.42) 62%, rgb(var(--p-black-rgb) / 0.72) 100%),
+    linear-gradient(to bottom, transparent 48%, rgb(var(--p-black-rgb) / 0.68) 78%, rgb(var(--p-black-rgb) / 0.88) 100%),
+    linear-gradient(to bottom, transparent 68%, rgb(var(--p-black-rgb) / 0.94) 100%);
+}
+
+.home-hero-top,
+.home-hero-bottom {
+  position: relative;
+  z-index: 2;
+}
+
+.home-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  flex-wrap: wrap;
+}
+
+.home-hero-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+}
+
+.home-hero-metric {
+  font-size: var(--p-text-headline);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--ink-pure);
+}
+
+.home-hero-title {
+  font-size: var(--p-text-section);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink-pure);
+}
+
+.home-hero-detail {
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+.home-hero-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  padding-top: var(--p-space-2);
+  border-top: 1px solid var(--hairline-subtle);
+  flex-wrap: wrap;
+}
+
+/* Showcase Section (Studios / Channels / Quick Actions) */
+.home-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+}
+
+.home-showcase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-4);
+  flex-wrap: wrap;
+}
+
+.home-showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p-space-4);
+}
+
+.home-entity-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--p-space-4);
+}
+
+@media (max-width: 1080px) {
+  .home-hero-grid,
+  .home-showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .home-greeting-title {
+    font-size: var(--p-text-headline);
+  }
+
+  .home-focal-pill {
+    padding: var(--p-space-3) var(--p-space-4);
+    gap: var(--p-space-3);
+  }
+
+  .home-hero-card {
+    min-height: 244px;
+  }
+}

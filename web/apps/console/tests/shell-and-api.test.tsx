@@ -277,9 +277,9 @@ describe("AppShell navigation, View Transitions focus, and AuthProvider", () => 
       expect(document.activeElement).toBe(heading);
     });
 
-    // Cmd+K opens Showrunner palette
+    // Cmd+K opens global Showrunner /mcp drawer
     fireEvent.keyDown(window, { key: "k", ctrlKey: true });
-    expect(screen.getByText("Showrunner Command Palette")).toBeInTheDocument();
+    expect(screen.getByText("Showrunner /mcp Console")).toBeInTheDocument();
   });
 
   it("authenticates via Operator Session modal, pins VocalIncidentBanner on degraded farm, and hides All Green pill", async () => {

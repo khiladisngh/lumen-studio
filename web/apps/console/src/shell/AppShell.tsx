@@ -2,7 +2,6 @@ import {
   Button,
   ChevronRightIcon,
   ClockIcon,
-  Dialog,
   FilmIcon,
   LayersIcon,
   LockIcon,
@@ -23,7 +22,9 @@ import {
 } from "@lumen/design-system";
 import { useQuery } from "@tanstack/react-query";
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -38,6 +39,7 @@ import { SANDBOX_PREVIEW_LABEL, useAuth } from "../api/auth";
 import { isSocialUnconfiguredError, queryKeys, socialApi, studioApi } from "../api/client";
 import { selectConsoleIncidents } from "../api/incidents";
 import { useStudioEventStream } from "../api/sse";
+import { ShowrunnerDrawer, type GuidedMcpToolName } from "../components/ShowrunnerDrawer";
 import "./shell.css";
 
 interface NavItem {
@@ -100,6 +102,28 @@ export function navigateWithViewTransition(navigate: NavigateFunction, to: strin
   focusPageHeading();
 }
 
+export interface AppShellContextValue {
+  openShowrunner: (tool?: GuidedMcpToolName) => void;
+  closeShowrunner: () => void;
+}
+
+const AppShellContext = createContext<AppShellContextValue>({
+  openShowrunner: () => {},
+  closeShowrunner: () => {},
+});
+
+export function useAppShell(): AppShellContextValue {
+  return useContext(AppShellContext);
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
+  if (target.isContentEditable) return true;
+  return Boolean(target.closest("[contenteditable='true']"));
+}
+
 export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
@@ -113,9 +137,25 @@ export function AppShell() {
   } = useAuth();
 
   const [railExpanded, setRailExpanded] = useState(false);
-  const [commandOpen, setCommandOpen] = useState(false);
-  const [commandFilter, setCommandFilter] = useState("");
+  const [showrunnerOpen, setShowrunnerOpen] = useState(false);
+  const [showrunnerTool, setShowrunnerTool] = useState<GuidedMcpToolName>("list_studios");
   const prevPathRef = useRef(location.pathname);
+
+  const openShowrunner = useCallback((tool?: GuidedMcpToolName) => {
+    if (tool) {
+      setShowrunnerTool(tool);
+    }
+    setShowrunnerOpen(true);
+  }, []);
+
+  const closeShowrunner = useCallback(() => {
+    setShowrunnerOpen(false);
+  }, []);
+
+  const shellContextValue = useMemo<AppShellContextValue>(
+    () => ({ openShowrunner, closeShowrunner }),
+    [closeShowrunner, openShowrunner],
+  );
 
   const sse = useStudioEventStream(studioToken, isAuthenticated);
 
@@ -173,12 +213,23 @@ export function AppShell() {
     }
   }, [location.pathname]);
 
-  // Global Cmd+K / Ctrl+K shortcut for Showrunner quick palette.
+  // Global Cmd+K / Ctrl+K and "/" shortcuts for the Showrunner /mcp drawer.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setCommandOpen((open) => !open);
+        setShowrunnerOpen((open) => !open);
+        return;
+      }
+      if (
+        event.key === "/" &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !isEditableTarget(event.target)
+      ) {
+        event.preventDefault();
+        setShowrunnerOpen(true);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -210,18 +261,8 @@ export function AppShell() {
 
   const isDesignWorkbench = location.pathname.startsWith("/design-system");
 
-  const filteredCommands = useMemo(() => {
-    const q = commandFilter.trim().toLowerCase();
-    if (!q) return DESKTOP_NAV_ITEMS;
-    return DESKTOP_NAV_ITEMS.filter(
-      (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.to.toLowerCase().includes(q),
-    );
-  }, [commandFilter]);
-
   return (
-    <>
+    <AppShellContext.Provider value={shellContextValue}>
       {/* 3-Orb Ambient Aura (mood-reactive, prefers-reduced-motion compliant) */}
       <div
         className="shell-ambient"
@@ -311,7 +352,7 @@ export function AppShell() {
               title={railExpanded ? undefined : "Showrunner Cmd+K"}
               onClick={() => {
                 playSound("select");
-                setCommandOpen(true);
+                openShowrunner();
               }}
             >
               <TerminalIcon size={20} />
@@ -366,7 +407,7 @@ export function AppShell() {
                 leadingIcon={<SearchIcon size={15} />}
                 onClick={() => {
                   playSound("select");
-                  setCommandOpen(true);
+                  openShowrunner();
                 }}
               >
                 <span className="shell-header-cmdk-label">Cmd+K</span>
@@ -489,67 +530,13 @@ export function AppShell() {
         })}
       </nav>
 
-      {/* Showrunner Quick Command Palette (Cmd+K) */}
-      <Dialog
-        open={commandOpen}
-        onOpenChange={(next) => {
-          setCommandOpen(next);
-          if (!next) setCommandFilter("");
-        }}
-        title="Showrunner Command Palette"
-        description="Jump to any production surface or open Operator Session."
-      >
-        <input
-          type="search"
-          value={commandFilter}
-          onChange={(e) => setCommandFilter(e.target.value)}
-          placeholder="Filter routes (Home, Dailies, Studios, Farm, Publish)..."
-          aria-label="Filter Showrunner commands"
-          className="shell-input"
-          autoFocus
-        />
-        <div className="shell-palette-list" role="list">
-          {filteredCommands.map((item) => (
-            <button
-              key={item.to}
-              type="button"
-              role="listitem"
-              className="shell-palette-item"
-              onClick={() => {
-                setCommandOpen(false);
-                setCommandFilter("");
-                go(item.to);
-              }}
-            >
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--p-space-3)" }}>
-                <item.Icon size={18} />
-                <span>{item.label}</span>
-              </span>
-              <span className="lumen-mono" style={{ fontSize: "var(--p-text-label)", color: "var(--ink-muted)" }}>
-                {item.to}
-              </span>
-            </button>
-          ))}
-          <button
-            type="button"
-            role="listitem"
-            className="shell-palette-item"
-            onClick={() => {
-              setCommandOpen(false);
-              setCommandFilter("");
-              openSessionModal();
-            }}
-          >
-            <span style={{ display: "inline-flex", alignItems: "center", gap: "var(--p-space-3)" }}>
-              <LockIcon size={18} />
-              <span>Operator Session &amp; Bearer Tokens</span>
-            </span>
-            <span className="lumen-mono" style={{ fontSize: "var(--p-text-label)", color: "var(--ink-muted)" }}>
-              auth
-            </span>
-          </button>
-        </div>
-      </Dialog>
-    </>
+      {/* Global Showrunner /mcp Drawer (Cmd+K, /, Rail, Header, Home FocalPill) */}
+      <ShowrunnerDrawer
+        open={showrunnerOpen}
+        onOpenChange={setShowrunnerOpen}
+        initialTool={showrunnerTool}
+        onNavigate={(to) => go(to)}
+      />
+    </AppShellContext.Provider>
   );
 }

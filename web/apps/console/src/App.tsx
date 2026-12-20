@@ -7,11 +7,11 @@ import { AuthProvider } from "./api/auth";
 import {
   DailiesPage,
   FarmPage,
-  HomePage,
   PublishPage,
   StudiosPage,
 } from "./pages/ConsolePages";
 import { DesignSystemGallery } from "./pages/DesignSystemGallery";
+import { HomePage } from "./pages/HomePage";
 import { AppShell } from "./shell/AppShell";
 
 export function createConsoleQueryClient(): QueryClient {
