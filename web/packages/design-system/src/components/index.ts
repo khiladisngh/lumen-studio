@@ -55,6 +55,7 @@ export {
 export {
   CardStack,
   Meter,
+  SparklineChart,
   Table,
   TableBody,
   TableCell,
@@ -65,6 +66,9 @@ export {
   type CardStackProps,
   type IncidentSeverity,
   type MeterProps,
+  type SparklineChartProps,
+  type SparklineSeries,
+  type SparklineTone,
   type VocalIncidentBannerProps,
 } from "./DataDisplay.js";
 

@@ -4,13 +4,11 @@ import { useState } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { AuthProvider } from "./api/auth";
-import {
-  PublishPage,
-} from "./pages/ConsolePages";
 import { DailiesPage } from "./pages/DailiesPage";
 import { DesignSystemGallery } from "./pages/DesignSystemGallery";
 import { FarmPage } from "./pages/FarmPage";
 import { HomePage } from "./pages/HomePage";
+import { PublishPage } from "./pages/PublishPage";
 import { StudiosPage } from "./pages/StudiosPage";
 import { AppShell } from "./shell/AppShell";
 

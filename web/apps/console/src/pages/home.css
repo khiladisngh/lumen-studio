@@ -23,6 +23,10 @@
   padding: var(--p-space-4) 0 var(--p-space-2);
 }
 
+.home-command-stage .home-status-chip {
+  align-self: center;
+}
+
 .home-greeting-title {
   font-size: var(--p-text-display);
   font-weight: 600;
@@ -277,6 +281,10 @@
 }
 
 @media (max-width: 767px) {
+  .home-command-stage .home-status-chip[data-sandbox="true"] {
+    display: none;
+  }
+
   .home-greeting-title {
     font-size: var(--p-text-headline);
   }

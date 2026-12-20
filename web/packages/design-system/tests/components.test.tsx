@@ -20,6 +20,7 @@ import {
   RemovableTag,
   STUDIO_ICONS,
   SoundToggle,
+  SparklineChart,
   StatusChip,
   Table,
   TableBody,
@@ -346,5 +347,38 @@ describe("Surfaces, Pills, DataDisplay, Icons & OpticsInspector", () => {
       fireEvent.click(buttons[buttons.length - 1]!);
       expect(document.documentElement.dataset.material).toBe(expectedMode);
     }
+  });
+
+  it("renders SparklineChart with max 2 tokenized series, tabular-nums legend, and accessible <title>", () => {
+    const { container } = render(
+      <SparklineChart
+        title="30-Day Views vs Est. Revenue"
+        summary="Views +42.0% · Revenue +38.5%"
+        series={[
+          { label: "Views", values: [12000, 14800, 16200, 17040] },
+          { label: "Est. Revenue", values: [18.5, 21.0, 24.4, 25.6], formatValue: (v) => `$${v.toFixed(2)}` },
+          { label: "Ignored Third", values: [1, 2, 3, 4] },
+        ]}
+      />,
+    );
+
+    const svg = screen.getByRole("img", { name: "30-Day Views vs Est. Revenue" });
+    expect(svg).toHaveAttribute("viewBox", "0 0 240 68");
+    expect(svg.querySelector("title")?.textContent).toBe("30-Day Views vs Est. Revenue");
+
+    const groups = container.querySelectorAll("g[data-sparkline-series]");
+    expect(groups.length).toBe(2);
+    expect(screen.queryByText("Ignored Third")).not.toBeInTheDocument();
+
+    const polylines = container.querySelectorAll("svg polyline");
+    expect(polylines.length).toBe(2);
+    expect(polylines[0]).toHaveAttribute("stroke", "var(--signal-active)");
+    expect(polylines[1]).toHaveAttribute("stroke", "var(--signal-ok)");
+
+    expect(svg.querySelector("desc")?.textContent).toBe("Views +42.0% · Revenue +38.5%");
+    expect(container.querySelector(".lumen-sparkline-summary")?.textContent).toBe(
+      "Views +42.0% · Revenue +38.5%",
+    );
+    expect(screen.getByText("$25.60")).toBeInTheDocument();
   });
 });

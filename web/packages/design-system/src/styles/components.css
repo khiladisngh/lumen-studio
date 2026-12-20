@@ -863,6 +863,81 @@
   box-shadow: var(--shadow-inset-specular);
 }
 
+/* ---------- SparklineChart (Pure Tokenized SVG) ---------- */
+
+.lumen-sparkline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+  margin: 0;
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+}
+
+.lumen-sparkline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--p-space-2) var(--p-space-4);
+}
+
+.lumen-sparkline-title {
+  font-size: var(--p-text-body);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.lumen-sparkline-summary {
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+.lumen-sparkline-svg {
+  width: 100%;
+  height: auto;
+  max-height: 96px;
+  display: block;
+  overflow: visible;
+}
+
+.lumen-sparkline-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-3) var(--p-space-5);
+  padding-top: var(--p-space-2);
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+.lumen-sparkline-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  font-size: var(--p-text-label);
+}
+
+.lumen-sparkline-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--p-radius-pill);
+  flex-shrink: 0;
+}
+
+.lumen-sparkline-legend-label {
+  color: var(--ink-secondary);
+}
+
+.lumen-sparkline-legend-val {
+  color: var(--ink-primary);
+  font-weight: 600;
+}
+
+.lumen-sparkline-legend-delta {
+  color: var(--ink-muted);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .lumen-spinner,
   .lumen-dialog-popup,

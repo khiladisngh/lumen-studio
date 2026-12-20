@@ -450,6 +450,8 @@ export function HomePage() {
       {/* Mood-Aware Greeting + Centered FocalPill Showrunner Command Bar */}
       <section className="home-command-stage" aria-label="Showrunner command bar">
         <StatusChip
+          className="home-status-chip"
+          data-sandbox={isSandboxPreview ? "true" : undefined}
           tone={
             summary.mood === "alert"
               ? "alarm"

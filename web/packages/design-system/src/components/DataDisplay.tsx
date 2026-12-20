@@ -300,3 +300,188 @@ export function VocalIncidentBanner({
     </section>
   );
 }
+
+// ---------------------------------------------------------------------------------------------
+// Pure Tokenized SVG SparklineChart (max 2 series, tabular-nums, accessible <title> + summary)
+
+export type SparklineTone = Exclude<SignalTone, "neutral">;
+
+export interface SparklineSeries {
+  id?: string;
+  label: string;
+  values: readonly number[];
+  tone?: SparklineTone;
+  formatValue?: (value: number) => string;
+}
+
+export interface SparklineChartProps extends HTMLAttributes<HTMLDivElement> {
+  title: string;
+  summary?: string;
+  series: readonly SparklineSeries[];
+}
+
+const SPARKLINE_TONE_VAR: Record<SparklineTone, string> = {
+  active: "var(--signal-active)",
+  ok: "var(--signal-ok)",
+  caution: "var(--signal-caution)",
+  alarm: "var(--signal-alarm)",
+};
+
+function defaultSparklineFormat(value: number): string {
+  if (!Number.isFinite(value)) return "0";
+  if (Math.abs(value) >= 1000) {
+    return new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(value);
+  }
+  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}
+
+function formatSeriesDelta(values: readonly number[]): string {
+  if (values.length < 2) return "0.0%";
+  const first = values[0] ?? 0;
+  const last = values[values.length - 1] ?? 0;
+  if (first === 0) {
+    return last === 0 ? "0.0%" : "+100.0%";
+  }
+  const pct = ((last - first) / Math.abs(first)) * 100;
+  const sign = pct > 0 ? "+" : "";
+  return `${sign}${pct.toFixed(1)}%`;
+}
+
+function buildSparklinePoints(
+  values: readonly number[],
+  width: number,
+  height: number,
+  padX: number,
+  padY: number,
+): Array<{ x: number; y: number }> {
+  const clean = values.filter((v) => Number.isFinite(v));
+  if (clean.length === 0) return [];
+  const innerW = width - padX * 2;
+  const innerH = height - padY * 2;
+  const minVal = Math.min(...clean);
+  const maxVal = Math.max(...clean);
+  const span = maxVal - minVal;
+
+  return clean.map((val, idx) => {
+    const x = clean.length === 1 ? width / 2 : padX + (idx / (clean.length - 1)) * innerW;
+    const normalized = span === 0 ? 0.5 : (val - minVal) / span;
+    const y = padY + (1 - normalized) * innerH;
+    return { x: Number(x.toFixed(2)), y: Number(y.toFixed(2)) };
+  });
+}
+
+/** Pure tokenized SVG sparkline chart capped at 2 series with tabular-nums readouts. */
+export function SparklineChart({
+  title,
+  summary,
+  series,
+  className,
+  ...props
+}: SparklineChartProps) {
+  const viewWidth = 240;
+  const viewHeight = 68;
+  const padX = 6;
+  const padY = 8;
+
+  const visibleSeries = series.slice(0, 2).map((item, idx) => {
+    const tone: SparklineTone = item.tone ?? (idx === 0 ? "active" : "ok");
+    const stroke = SPARKLINE_TONE_VAR[tone];
+    const points = buildSparklinePoints(item.values, viewWidth, viewHeight, padX, padY);
+    const latest = item.values.length > 0 ? item.values[item.values.length - 1]! : 0;
+    const formattedLatest = (item.formatValue ?? defaultSparklineFormat)(latest);
+    const delta = formatSeriesDelta(item.values);
+    return {
+      key: item.id ?? `${item.label}-${idx}`,
+      label: item.label,
+      tone,
+      stroke,
+      points,
+      pointsAttr: points.map((pt) => `${pt.x},${pt.y}`).join(" "),
+      lastPoint: points.length > 0 ? points[points.length - 1]! : null,
+      formattedLatest,
+      delta,
+    };
+  });
+
+  const resolvedSummary =
+    summary ??
+    (visibleSeries.length > 0
+      ? visibleSeries.map((s) => `${s.label}: ${s.formattedLatest} (${s.delta})`).join(" · ")
+      : "No series data recorded yet.");
+
+  return (
+    <figure className={clsx("lumen-sparkline", className)} {...props}>
+      <div className="lumen-sparkline-head">
+        <span className="lumen-sparkline-title">{title}</span>
+        <span className="lumen-sparkline-summary lumen-mono">{resolvedSummary}</span>
+      </div>
+
+      <svg
+        role="img"
+        aria-label={title}
+        viewBox={`0 0 ${viewWidth} ${viewHeight}`}
+        className="lumen-sparkline-svg"
+        focusable="false"
+      >
+        <title>{title}</title>
+        <desc>{resolvedSummary}</desc>
+        <line
+          x1={padX}
+          y1={viewHeight - padY}
+          x2={viewWidth - padX}
+          y2={viewHeight - padY}
+          stroke="var(--hairline-subtle)"
+          strokeWidth={1}
+        />
+        <line
+          x1={padX}
+          y1={viewHeight / 2}
+          x2={viewWidth - padX}
+          y2={viewHeight / 2}
+          stroke="var(--hairline-subtle)"
+          strokeDasharray="3 4"
+          strokeWidth={1}
+        />
+        {visibleSeries.map((item, idx) => (
+          <g key={item.key} data-sparkline-series={idx} data-tone={item.tone}>
+            {item.points.length >= 2 ? (
+              <polyline
+                fill="none"
+                stroke={item.stroke}
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={item.pointsAttr}
+              />
+            ) : null}
+            {item.lastPoint ? (
+              <circle
+                cx={item.lastPoint.x}
+                cy={item.lastPoint.y}
+                r={3}
+                fill={item.stroke}
+              />
+            ) : null}
+          </g>
+        ))}
+      </svg>
+
+      {visibleSeries.length > 0 ? (
+        <figcaption className="lumen-sparkline-legend">
+          {visibleSeries.map((item) => (
+            <div key={item.key} className="lumen-sparkline-legend-item">
+              <span
+                className="lumen-sparkline-swatch"
+                style={{ backgroundColor: item.stroke }}
+                aria-hidden="true"
+              />
+              <span className="lumen-sparkline-legend-label">{item.label}</span>
+              <span className="lumen-mono lumen-sparkline-legend-val">{item.formattedLatest}</span>
+              <span className="lumen-mono lumen-sparkline-legend-delta">{item.delta}</span>
+            </div>
+          ))}
+        </figcaption>
+      ) : null}
+    </figure>
+  );
+}

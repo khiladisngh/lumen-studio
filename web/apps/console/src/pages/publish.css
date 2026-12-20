@@ -1,0 +1,528 @@
+/* ==========================================================================
+   Lumen Studio v2 — Publish & Measure Surface (Slice U8)
+   Delivery[] Audit Ledger + Atomic Recall, T-6h Shield Monitor, PT Quota
+   Meters, Comment Reply Human Gate, Analytics KPI + SparklineChart, and
+   90-Day / 3-Loss-Month Sunset Evaluator.
+   Zero raw hex literals, zero hardcoded pixel radii, explicit transitions only.
+   ========================================================================== */
+
+.publish-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-6);
+  min-width: 0;
+}
+
+.publish-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--p-space-4);
+}
+
+.publish-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  min-width: 0;
+}
+
+.publish-title {
+  margin: 0;
+  font-size: var(--p-text-headline);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink-pure);
+}
+
+.publish-subtitle {
+  margin: 0;
+  font-size: var(--p-text-body);
+  color: var(--ink-secondary);
+  max-width: 68ch;
+}
+
+.publish-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-3);
+}
+
+/* Channel + Slot Scope Bar */
+.publish-scope-bar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+}
+
+.publish-scope-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+}
+
+.publish-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-2);
+  min-width: 0;
+}
+
+.publish-scope-label {
+  font-size: var(--p-text-label);
+  color: var(--ink-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-right: var(--p-space-2);
+}
+
+.publish-accounts-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-3);
+  padding-top: var(--p-space-3);
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+.publish-account-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-2);
+  padding: var(--p-space-2) var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  font-size: var(--p-text-label);
+  color: var(--ink-primary);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.publish-account-meta {
+  color: var(--ink-muted);
+}
+
+/* Primary 2-Column Section Layouts */
+.publish-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--p-space-5);
+  align-items: start;
+}
+
+.publish-section-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+  min-width: 0;
+}
+
+.publish-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+}
+
+.publish-section-title {
+  margin: 0;
+  font-size: var(--p-text-section);
+  font-weight: 600;
+  color: var(--ink-pure);
+}
+
+.publish-section-desc {
+  margin: var(--p-space-1) 0 0;
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+/* Delivery[] Audit Ledger */
+.publish-ledger-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+}
+
+.publish-delivery-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  min-width: 0;
+}
+
+.publish-delivery-row[data-alarm="true"] {
+  border-color: color-mix(in srgb, var(--signal-alarm) 55%, var(--hairline-subtle));
+  background: color-mix(in srgb, var(--chip-alarm-bg) 52%, var(--surface-elevated));
+}
+
+.publish-delivery-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-2) var(--p-space-3);
+}
+
+.publish-delivery-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-2);
+}
+
+.publish-delivery-title {
+  margin: 0;
+  font-size: var(--p-text-title);
+  font-weight: 600;
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.publish-delivery-meta {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--p-space-3);
+  padding-top: var(--p-space-2);
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+.publish-meta-cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+  min-width: 0;
+}
+
+.publish-meta-label {
+  font-size: var(--p-text-label);
+  color: var(--ink-muted);
+}
+
+.publish-meta-value {
+  font-size: var(--p-text-label);
+  color: var(--ink-primary);
+  overflow-wrap: anywhere;
+}
+
+.publish-error-note {
+  padding: var(--p-space-2) var(--p-space-3);
+  border-radius: var(--p-radius-sm);
+  border: 1px solid color-mix(in srgb, var(--signal-alarm) 45%, transparent);
+  background: var(--chip-alarm-bg);
+  color: var(--signal-alarm);
+  font-size: var(--p-text-label);
+}
+
+.publish-recall-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-3);
+  padding-top: var(--p-space-3);
+  border-top: 1px solid var(--hairline-subtle);
+}
+
+.publish-recall-inputs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-3);
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.publish-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: var(--p-space-2) var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: var(--p-text-body);
+  transition: border-color var(--p-dur-state) var(--p-ease-ui-out);
+}
+
+.publish-input:focus {
+  outline: none;
+  border-color: var(--signal-active);
+}
+
+.publish-textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 68px;
+  padding: var(--p-space-2) var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-panel);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: var(--p-text-body);
+  resize: vertical;
+  transition: border-color var(--p-dur-state) var(--p-ease-ui-out);
+}
+
+.publish-textarea:focus {
+  outline: none;
+  border-color: var(--signal-active);
+}
+
+.publish-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--p-space-2);
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.publish-checkbox-label input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--signal-active);
+}
+
+/* T-6h Shield Monitor */
+.publish-shield-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--p-space-3);
+}
+
+.publish-stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+  padding: var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  min-width: 0;
+}
+
+.publish-stat-num {
+  font-size: var(--p-text-section);
+  font-weight: 600;
+  color: var(--ink-pure);
+}
+
+.publish-slot-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+}
+
+.publish-slot-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-2);
+  padding: var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+}
+
+.publish-receipt-box {
+  padding: var(--p-space-3);
+  border-radius: var(--p-radius-md);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface-elevated);
+  font-size: var(--p-text-label);
+  color: var(--ink-primary);
+}
+
+/* PT Quota Meters & Comment Reply Gate */
+.publish-quota-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-4);
+}
+
+.publish-comment-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+}
+
+.publish-comment-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+}
+
+.publish-comment-quote {
+  margin: 0;
+  padding: var(--p-space-2) var(--p-space-3);
+  border-left: 2px solid var(--hairline-strong);
+  color: var(--ink-secondary);
+  font-size: var(--p-text-body);
+}
+
+.publish-comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--p-space-2);
+}
+
+.publish-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+  min-width: 0;
+}
+
+.publish-field-label {
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+/* Analytics KPI Strip + Sunset Evaluator */
+.publish-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--p-space-3);
+}
+
+.publish-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-1);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+  min-width: 0;
+}
+
+.publish-kpi-value {
+  font-size: var(--p-text-headline);
+  font-weight: 600;
+  color: var(--ink-pure);
+  line-height: 1.15;
+}
+
+.publish-kpi-sub {
+  font-size: var(--p-text-label);
+  color: var(--ink-muted);
+}
+
+.publish-sunset-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-3);
+}
+
+.publish-sunset-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--p-space-2);
+  padding: var(--p-space-4);
+  border-radius: var(--p-radius-card);
+  border: 1px solid var(--hairline-subtle);
+  background: var(--surface-elevated);
+}
+
+.publish-sunset-row[data-recommend="true"] {
+  border-color: color-mix(in srgb, var(--signal-alarm) 55%, var(--hairline-subtle));
+  background: color-mix(in srgb, var(--chip-alarm-bg) 45%, var(--surface-elevated));
+}
+
+.publish-sunset-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--p-space-2);
+}
+
+.publish-sunset-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--p-space-2) var(--p-space-4);
+  font-size: var(--p-text-label);
+  color: var(--ink-secondary);
+}
+
+.publish-empty-state {
+  padding: var(--p-space-5);
+  border-radius: var(--p-radius-card);
+  border: 1px dashed var(--hairline-subtle);
+  text-align: center;
+  color: var(--ink-secondary);
+  font-size: var(--p-text-body);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 1080px) {
+  .publish-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .publish-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .publish-delivery-meta {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 767px) {
+  .publish-page {
+    padding-bottom: calc(var(--p-space-8) + var(--p-space-4));
+  }
+
+  .publish-header-actions .publish-status-chip[data-sandbox="true"] {
+    display: none;
+  }
+
+  .publish-shield-stats,
+  .publish-kpi-grid,
+  .publish-delivery-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .publish-page .lumen-btn,
+  .publish-page .lumen-filter-chip,
+  .publish-page .lumen-hold-btn {
+    min-height: 44px;
+  }
+
+  .publish-recall-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .publish-comment-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
